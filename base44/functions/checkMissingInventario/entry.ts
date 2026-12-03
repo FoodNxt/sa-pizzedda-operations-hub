@@ -17,11 +17,11 @@ Deno.serve(async (req) => {
     const giorno = String(ieri.getDate()).padStart(2, '0');
     const ieriStr = `${anno}-${mese}-${giorno}`;
 
-    // Get all inventory records for yesterday
-    const inizioGiorno = ieriStr + 'T00:00:00';
-    const fineGiorno = ieriStr + 'T23:59:59';
+    // Inventari da mezzanotte di ieri (ora di Roma) fino ad adesso: vale anche quello fatto dopo la chiusura, oltre mezzanotte
+    const mezzanotteIeri = new Date(anno, ieri.getMonth(), ieri.getDate()).getTime();
+    const inizioGiorno = new Date(mezzanotteIeri - (romeNow.getTime() - now.getTime())).toISOString();
     const rilevazioni = await base44.asServiceRole.entities.RilevazioneInventario.filter({
-      data_rilevazione: { $gte: inizioGiorno, $lte: fineGiorno }
+      data_rilevazione: { $gte: inizioGiorno }
     }, '-data_rilevazione', 500);
 
     // Find which stores had at least one inventory record yesterday
@@ -119,7 +119,7 @@ Deno.serve(async (req) => {
                 <td style="padding:16px 20px;text-align:center;">
                   <p style="margin:0;font-size:12px;color:#94a3b8;">
                     📧 Notifica automatica · Sa Pizzedda Operations Hub<br>
-                    Inviata ogni giorno a mezzanotte
+                    Inviata ogni notte alle 3:00
                   </p>
                 </td>
               </tr>

@@ -1,15 +1,13 @@
 {
-  "name": "Check Inventario Mancante (Mezzanotte)",
-  "description": "Controlla ogni notte a mezzanotte se tutti i locali hanno fatto l'inventario. Invia email agli admin se manca.",
   "trigger": {
     "condition": null,
     "config": {
       "trigger_type": "scheduled",
       "events": [],
       "schedule_mode": "recurring",
-      "cron_expression": "0 22 * * *",
+      "cron_expression": "0 3 * * *",
       "one_time_date": null,
-      "timezone": "UTC",
+      "timezone": "Europe/Rome",
       "interval_value": null,
       "interval_unit": null,
       "interval_anchor": null,
@@ -18,6 +16,7 @@
       "ends_after_count": null
     }
   },
+  "name": "Check Inventario Mancante (Mezzanotte)",
   "definition": {
     "document": {
       "dsl": "1.0.0",
@@ -38,6 +37,7 @@
       }
     ]
   },
+  "description": "Controlla ogni notte alle 3:00 (ora italiana) se tutti i locali hanno fatto l'inventario del giorno appena chiuso. Invia email agli admin se manca.",
   "x-base44-migrated-from-automation": {
     "legacy_payload_function": "checkMissingInventario"
   }
