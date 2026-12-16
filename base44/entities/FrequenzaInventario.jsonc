@@ -1,0 +1,93 @@
+{
+  "name": "FrequenzaInventario",
+  "type": "object",
+  "properties": {
+    "prodotto_id": {
+      "type": "string",
+      "description": "ID della materia prima o della ricetta semilavorato"
+    },
+    "prodotto_tipo": {
+      "type": "string",
+      "enum": [
+        "materia_prima",
+        "semilavorato"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ]
+    },
+    "prodotto_nome": {
+      "type": "string",
+      "description": "Nome del prodotto (denormalizzato)"
+    },
+    "regola": {
+      "type": "object",
+      "description": "Frequenza valida per tutti i locali. Assente = ogni giorno",
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "giornaliera",
+            "ogni_x_giorni",
+            "giorni_settimana"
+          ]
+        },
+        "ogni_giorni": {
+          "type": "number",
+          "description": "Ogni quanti giorni (solo ogni_x_giorni)"
+        },
+        "data_partenza": {
+          "type": "string",
+          "format": "date",
+          "description": "Primo giorno in cui si chiede (solo ogni_x_giorni)"
+        },
+        "giorni_settimana": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Giorni 0-6, 0 = domenica (solo giorni_settimana)"
+        }
+      }
+    },
+    "regole_per_store": {
+      "type": "object",
+      "description": "Frequenza diversa per locale {store_id: stessa forma di regola}: sostituisce la regola generale in quel locale"
+    }
+  },
+  "required": [
+    "prodotto_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
