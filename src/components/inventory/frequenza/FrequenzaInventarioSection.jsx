@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { CalendarClock, Search, Loader2 } from 'lucide-react';
 import NeumorphicCard from '@/components/neumorphic/NeumorphicCard';
+import { prodottiNelForm } from '@/lib/frequenzaInventario';
 import FrequenzaRow from './FrequenzaRow';
 import FrequenzaDialog from './FrequenzaDialog';
 
@@ -19,19 +20,29 @@ export default function FrequenzaInventarioSection() {
     queryFn: async () => (await base44.entities.Store.list()).filter((s) => s.status === 'active'),
   });
 
-  const { data: prodotti = [], isLoading } = useQuery({
-    queryKey: ['prodotti-frequenza-inventario'],
+  const { data: catalogo, isLoading } = useQuery({
+    queryKey: ['catalogo-frequenza-inventario'],
     queryFn: async () => {
       const [mp, ricette] = await Promise.all([
         base44.entities.MateriePrime.filter({ attivo: true }),
         base44.entities.Ricetta.filter({ is_semilavorato: true, mostra_in_form_inventario: true }),
       ]);
-      return [
-        ...mp.map((p) => ({ id: p.id, tipo: 'materia_prima', nome: p.nome_prodotto, categoria: p.categoria || 'Altro', posizione: p.posizione === 'cantina' ? 'Cantina' : 'Negozio' })),
-        ...ricette.map((r) => ({ id: r.id, tipo: 'semilavorato', nome: r.nome_prodotto, categoria: 'Semilavorati', posizione: 'Semilavorato' })),
-      ].sort((a, b) => a.categoria.localeCompare(b.categoria) || a.nome.localeCompare(b.nome));
+      return { mp, ricette };
     },
   });
+
+  // Solo i prodotti che compaiono nel form di almeno un locale
+  const prodotti = useMemo(() => {
+    if (!catalogo) return [];
+    const visti = new Map();
+    stores.forEach((s) => {
+      const { negozio, cantina, semilavorati } = prodottiNelForm(catalogo.mp, catalogo.ricette, s.id);
+      negozio.forEach((p) => visti.set(p.id, { id: p.id, tipo: 'materia_prima', nome: p.nome_prodotto, categoria: p.categoria || 'Altro', posizione: 'Negozio' }));
+      cantina.forEach((p) => visti.set(p.id, { id: p.id, tipo: 'materia_prima', nome: p.nome_prodotto, categoria: p.categoria || 'Altro', posizione: 'Cantina' }));
+      semilavorati.forEach((r) => visti.set(r.id, { id: r.id, tipo: 'semilavorato', nome: r.nome_prodotto, categoria: 'Semilavorati', posizione: 'Semilavorato' }));
+    });
+    return [...visti.values()].sort((a, b) => a.categoria.localeCompare(b.categoria) || a.nome.localeCompare(b.nome));
+  }, [catalogo, stores]);
 
   const { data: frequenze = [] } = useQuery({
     queryKey: ['frequenze-inventario'],

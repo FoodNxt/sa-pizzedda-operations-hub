@@ -38,6 +38,35 @@ export const filtraPerFrequenza = (prodotti, frequenze, storeId, giorno = giorno
   return prodotti.filter((p) => richiestoIl(regolaPerStore(mappa[p.id], storeId), giorno));
 };
 
+// Prodotti che i dipendenti vedono nei form inventario di un locale (stesse regole dei form)
+export const prodottiNelForm = (materiePrime, ricette, storeId) => {
+  const daSacchi = ricette
+    .filter((r) => (r.inventario_a_sacchi || Object.keys(r.soglia_minima_grammi_per_store || {}).length > 0) && r.somma_a_materia_prima_id)
+    .map((r) => r.somma_a_materia_prima_id);
+
+  const inUso = (p) => {
+    if (p.in_uso_per_store && Object.keys(p.in_uso_per_store).length > 0) {
+      if (p.in_uso_per_store[storeId] !== true) return false;
+    } else if (p.in_uso === false) return false;
+    if (p.assigned_stores && p.assigned_stores.length > 0) return p.assigned_stores.includes(storeId);
+    return true;
+  };
+
+  // In negozio si chiede un solo prodotto per nome interno
+  const negozio = materiePrime
+    .filter((p) => (!p.posizione || p.posizione === 'negozio') && !daSacchi.includes(p.id) && inUso(p))
+    .reduce((acc, p) => {
+      const i = acc.findIndex((x) => x.nome_interno === p.nome_interno);
+      if (i === -1) acc.push(p);
+      else if (p.in_uso_per_store?.[storeId] === true && acc[i].in_uso_per_store?.[storeId] !== true) acc[i] = p;
+      return acc;
+    }, []);
+
+  const cantina = materiePrime.filter((p) => p.posizione === 'cantina' && inUso(p));
+  const semilavorati = ricette.filter((r) => (r.stores_form_inventario || []).includes(storeId));
+  return { negozio, cantina, semilavorati };
+};
+
 export const descriviRegola = (regola) => {
   if (!regola || !regola.tipo || regola.tipo === 'giornaliera') return 'Ogni giorno';
   if (regola.tipo === 'ogni_x_giorni') {
