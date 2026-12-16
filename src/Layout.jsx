@@ -1353,23 +1353,25 @@ export default function Layout({ children, currentPageName }) {
       )}
 
       <style>{`
+                /* Stile unico dell'app, lo stesso della pagina Turni */
                 .neumorphic-card {
                   background: #ffffff;
-                  border-radius: 12px;
-                  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
-                  border: 1px solid #f0f4f8;
+                  border-radius: 24px;
+                  box-shadow: 0 8px 24px rgba(40, 50, 110, 0.08);
+                  border: 1px solid #e2e8f0;
                 }
 
                 .neumorphic-pressed {
-                  background: #f9fafb;
-                  border-radius: 10px;
-                  border: 1px solid #e5e7eb;
+                  background: #f1f5f9;
+                  border-radius: 16px;
+                  border: 1px solid #e2e8f0;
                 }
 
                 .neumorphic-flat {
                   background: #ffffff;
-                  border-radius: 10px;
-                  border: 1px solid #f0f4f8;
+                  border-radius: 16px;
+                  border: 1px solid #e2e8f0;
+                  box-shadow: 0 2px 8px rgba(40, 50, 110, 0.05);
                 }
 
                 .nav-button {
