@@ -336,20 +336,6 @@ export default function FormsDipendente() {
         })}
       </div>
 
-      {/* Info Card */}
-      <NeumorphicCard className="p-6 bg-blue-50">
-        <div className="flex items-start gap-3">
-          <Edit className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-          <div className="text-sm text-blue-800">
-            <p className="font-medium mb-2">📝 Informazioni</p>
-            <ul className="text-xs space-y-1 list-disc list-inside">
-              <li>Compila i form assegnati in base al tuo ruolo</li>
-              <li>Alcuni form sono richiesti quotidianamente, altri settimanalmente</li>
-              <li>I tuoi manager monitoreranno il completamento dei form</li>
-            </ul>
-          </div>
-        </div>
-      </NeumorphicCard>
     </div>);
 
 }
