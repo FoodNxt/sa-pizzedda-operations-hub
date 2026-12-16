@@ -16,7 +16,8 @@ import {
   FileText,
   X,
   CreditCard,
-  Trash2 } from
+  Trash2,
+  LogOut } from
 'lucide-react';
 import NeumorphicCard from "../components/neumorphic/NeumorphicCard";
 
@@ -835,6 +836,15 @@ export default function ProfiloDipendente() {
           </div>
         </div>
       </NeumorphicCard>
+
+      {/* Logout */}
+      <button
+        onClick={() => base44.auth.logout()}
+        className="w-full h-14 rounded-2xl bg-white border border-slate-200 text-slate-800 font-semibold flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.98] active:bg-slate-100"
+      >
+        <LogOut className="w-5 h-5" />
+        Logout
+      </button>
 
       {/* Account Deletion */}
       <NeumorphicCard className="p-4 lg:p-6 bg-red-50 border-2 border-red-200">

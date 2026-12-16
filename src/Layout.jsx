@@ -50,6 +50,7 @@ import {
   DollarSign
 } from "lucide-react";
 import CompleteProfileModal from "./components/auth/CompleteProfileModal";
+import BottomNav from "./components/navigation/BottomNav";
 import { getAllowedPagesForDipendente, getMenuPages } from "./lib/getAllowedPages";
 
 const navigationStructure = [
@@ -1322,7 +1323,7 @@ export default function Layout({ children, currentPageName }) {
           { title: 'Turni', url: createPageUrl('TurniDipendente'), icon: Clock }
         ];
       }
-      return dipendenteNav[0].items.filter(item => item && item.url && item.title);
+      return dipendenteNav[0].items.filter(item => item && item.url && item.title && item.url !== createPageUrl('Valutazione'));
     }
     
     if (!filteredNavigation || filteredNavigation.length === 0) return [];
@@ -1760,147 +1761,14 @@ export default function Layout({ children, currentPageName }) {
 
       {/* Mobile Bottom Navigation (ALL roles) */}
       {bottomNavItems && bottomNavItems.length > 0 && (
-        <div className="lg:hidden fixed bottom-0 left-0 right-0 z-[100] safe-area-bottom bg-gradient-to-br from-slate-50 to-slate-100">
-          <div className="px-2 pb-2 pt-1">
-            <button
-              onClick={() => setCompactMenu(!compactMenu)}
-              className="w-full flex justify-center py-1 mb-1"
-            >
-              <div className="w-10 h-1 bg-slate-300 rounded-full" />
-            </button>
-            <div className="neumorphic-card p-2">
-              {(() => {
-                const allItems = [...bottomNavItems.filter(Boolean), { title: 'Logout', icon: LogOut, isLogout: true }];
-
-                if (compactMenu) {
-                  return (
-                    <div className="flex items-stretch justify-between gap-1">
-                      {allItems.map((item) => {
-                        const isActive = !item.isLogout && isActiveLink(item.url);
-                        const Icon = item.icon || User;
-                        if (item.isLogout) {
-                          return (
-                            <button
-                              key="logout"
-                              onClick={() => base44.auth.logout()}
-                              className="bottom-nav-item compact"
-                            >
-                              <Icon className="text-slate-600" />
-                            </button>
-                          );
-                        }
-                        return (
-                          <Link
-                            key={item.url}
-                            to={item.url}
-                            onClick={(e) => {
-                              if (isActive) {
-                                e.preventDefault();
-                                window.scrollTo({ top: 0, behavior: 'smooth' });
-                              } else {
-                                handleTabClick(item.url, e);
-                              }
-                            }}
-                            className={`bottom-nav-item compact ${isActive ? 'active' : ''}`}
-                          >
-                            <Icon className={`${isActive ? 'text-white' : 'text-slate-600'}`} />
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  );
-                }
-
-                const itemsPerRow = Math.ceil(allItems.length / 2);
-                const firstRow = allItems.slice(0, itemsPerRow);
-                const secondRow = allItems.slice(itemsPerRow);
-
-                return (
-                  <div className="space-y-1.5">
-                    <div className="flex items-stretch justify-between gap-1.5">
-                      {firstRow.map((item) => {
-                        const isActive = !item.isLogout && isActiveLink(item.url);
-                        const Icon = item.icon || User;
-                        if (item.isLogout) {
-                          return (
-                            <button
-                              key="logout"
-                              onClick={() => base44.auth.logout()}
-                              className="bottom-nav-item"
-                            >
-                              <Icon className="text-slate-600" />
-                              <span className="text-slate-600">{item.title}</span>
-                            </button>
-                          );
-                        }
-                        return (
-                          <Link
-                            key={item.url}
-                            to={item.url}
-                            onClick={(e) => {
-                              if (isActive) {
-                                e.preventDefault();
-                                window.scrollTo({ top: 0, behavior: 'smooth' });
-                              } else {
-                                handleTabClick(item.url, e);
-                              }
-                            }}
-                            className={`bottom-nav-item ${isActive ? 'active' : ''}`}
-                          >
-                            <Icon className={`${isActive ? 'text-white' : 'text-slate-600'}`} />
-                            <span className={`${isActive ? 'text-white' : 'text-slate-600'}`}>
-                              {item.title}
-                            </span>
-                          </Link>
-                        );
-                      })}
-                    </div>
-                    {secondRow.length > 0 && (
-                      <div className="flex items-stretch justify-between gap-1.5">
-                        {secondRow.map((item) => {
-                          const isActive = !item.isLogout && isActiveLink(item.url);
-                          const Icon = item.icon || User;
-                          if (item.isLogout) {
-                            return (
-                              <button
-                                key="logout"
-                                onClick={() => base44.auth.logout()}
-                                className="bottom-nav-item"
-                              >
-                                <Icon className="text-slate-600" />
-                                <span className="text-slate-600">{item.title}</span>
-                              </button>
-                            );
-                          }
-                          return (
-                            <Link
-                              key={item.url}
-                              to={item.url}
-                              onClick={(e) => {
-                                if (isActive) {
-                                  e.preventDefault();
-                                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                                } else {
-                                  handleTabClick(item.url, e);
-                                }
-                              }}
-                              className={`bottom-nav-item ${isActive ? 'active' : ''}`}
-                            >
-                              <Icon className={`${isActive ? 'text-white' : 'text-slate-600'}`} />
-                              <span className={`${isActive ? 'text-white' : 'text-slate-600'}`}>
-                                {item.title}
-                              </span>
-                            </Link>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                );
-              })()}
-            </div>
-          </div>
-        </div>
+        <BottomNav
+          items={bottomNavItems.filter(Boolean)}
+          compact={compactMenu}
+          onToggleCompact={() => setCompactMenu(!compactMenu)}
+          pathname={location.pathname}
+          onTabClick={handleTabClick}
+          showLogout={normalizedUserType !== 'dipendente'}
+        />
       )}
 
       {/* Overlay for mobile sidebar */}
