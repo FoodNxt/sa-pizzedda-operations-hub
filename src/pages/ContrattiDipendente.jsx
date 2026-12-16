@@ -4,14 +4,13 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   FileText,
   CheckCircle,
-  Eye,
   X,
-  Edit,
   Download,
   AlertTriangle,
-  BookOpen,
   DollarSign } from
 'lucide-react';
+import DocRiga, { AZIONE } from "../components/documenti/DocRiga";
+import DocVuoto from "../components/documenti/DocVuoto";
 import NeumorphicCard from "../components/neumorphic/NeumorphicCard";
 import PageHeader from "../components/dipendente/PageHeader";
 import SegmentedTabs from "../components/dipendente/SegmentedTabs";
@@ -24,7 +23,6 @@ export default function ContrattiDipendente() {
   const [activeTab, setActiveTab] = useState('contratti');
   const [viewingContract, setViewingContract] = useState(null);
   const [viewingLetter, setViewingLetter] = useState(null);
-  const [viewingRegolamento, setViewingRegolamento] = useState(null);
   const [signatureName, setSignatureName] = useState('');
 
   const queryClient = useQueryClient();
@@ -50,16 +48,7 @@ export default function ContrattiDipendente() {
     enabled: !!currentUser
   });
 
-  const { data: regolamentiFirmati = [] } = useQuery({
-    queryKey: ['miei-regolamenti-firmati', currentUser?.id],
-    queryFn: () => currentUser ? base44.entities.RegolamentoFirmato.filter({ user_id: currentUser.id }) : [],
-    enabled: !!currentUser
-  });
 
-  const { data: regolamenti = [] } = useQuery({
-    queryKey: ['regolamenti'],
-    queryFn: () => base44.entities.RegolamentoDipendenti.list('-created_date')
-  });
 
   const signContractMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.Contratto.update(id, data),
@@ -85,15 +74,7 @@ export default function ContrattiDipendente() {
     }
   });
 
-  const signRegolamentoMutation = useMutation({
-    mutationFn: (data) => base44.entities.RegolamentoFirmato.create(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['miei-regolamenti-firmati'] });
-      setViewingRegolamento(null);
-      setSignatureName(currentUser?.nome_cognome || currentUser?.full_name || '');
-      alert('Regolamento firmato con successo!');
-    }
-  });
+
 
   const safeFormatDate = (dateString) => {
     if (!dateString) return 'N/A';
@@ -186,25 +167,7 @@ export default function ContrattiDipendente() {
     });
   };
 
-  const handleSignRegolamento = async () => {
-    if (!signatureName.trim()) {
-      alert('Inserisci il tuo nome e cognome per firmare');
-      return;
-    }
 
-    if (!confirm('Confermando, dichiari di aver letto e accettato il regolamento. Vuoi procedere con la firma?')) {
-      return;
-    }
-
-    await signRegolamentoMutation.mutateAsync({
-      user_id: currentUser.id,
-      user_name: currentUser.nome_cognome || currentUser.full_name,
-      regolamento_id: viewingRegolamento.id,
-      regolamento_versione: viewingRegolamento.versione,
-      data_firma: new Date().toISOString(),
-      firma_dipendente: signatureName.trim()
-    });
-  };
 
   const userContracts = contratti;
   const toSignContracts = contratti.filter((c) => c.status === 'inviato');
@@ -224,13 +187,7 @@ export default function ContrattiDipendente() {
   const lettereDaFirmare = lettere.filter((l) => l.status === 'inviata' || l.status === 'visualizzata');
   const lettereFirmate = lettere.filter((l) => l.status === 'firmata');
 
-  // Regolamenti da firmare
-  const regolamentoAttivo = regolamenti.find((r) => r.attivo);
-  const regolamentiInviati = regolamenti.filter((r) =>
-  r.inviato_a?.includes(currentUser?.id) || r.inviato_a?.includes(currentUser?.email)
-  );
-  const regolamentiFirmatiIds = regolamentiFirmati.map((rf) => rf.regolamento_id);
-  const regolamentiDaFirmare = regolamentiInviati.filter((r) => !regolamentiFirmatiIds.includes(r.id));
+
 
   const { data: bustePaga = [] } = useQuery({
     queryKey: ['buste-paga'],
@@ -263,11 +220,38 @@ export default function ContrattiDipendente() {
   });
   const comodatiDaFirmare = comodati.filter(c => c.status === 'inviato');
 
+  const nomeFirma = currentUser?.nome_cognome || currentUser?.full_name || '';
+
+  const openLetter = async (lettera) => {
+    if (lettera.status !== 'firmata' && !lettera.data_visualizzazione) {
+      await base44.entities.LetteraRichiamo.update(lettera.id, {
+        data_visualizzazione: new Date().toISOString(),
+        status: 'visualizzata'
+      });
+      queryClient.invalidateQueries({ queryKey: ['mie-lettere'] });
+    }
+    setViewingLetter(lettera);
+    setSignatureName(nomeFirma);
+  };
+
+  const scaricaContratto = (contract) => {
+    const blob = new Blob([contract.contenuto_contratto || ''], { type: 'text/plain;charset=utf-8' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${contract.template_nome || 'Contratto'}_firmato.txt`;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    a.remove();
+  };
+
+  const titoloLettera = (l) => l.tipo_lettera === 'chiusura_procedura' ? 'Chiusura procedura' : l.template_nome || 'Lettera di richiamo';
+
   const tabs = [
   { id: 'contratti', label: 'Contratti', icon: FileText, count: toSignContracts.length },
   { id: 'lettere', label: 'Lettere', icon: AlertTriangle, count: lettereDaFirmare.length },
-  { id: 'regolamento', label: 'Regole', icon: BookOpen, count: regolamentiDaFirmare.length },
-  { id: 'buste_paga', label: 'Buste Paga', icon: FileText, count: 0 },
+  { id: 'buste_paga', label: 'Buste paga', icon: DollarSign, count: 0 },
   { id: 'altri', label: 'Altri', icon: FileText, count: altriDaFirmare.length + comodatiDaFirmare.length }];
 
 
@@ -291,491 +275,77 @@ export default function ContrattiDipendente() {
 
       {/* Contratti Tab */}
       {activeTab === 'contratti' &&
-      <>
-          <div className="grid grid-cols-3 gap-2">
-            {[
-            { n: userContracts.length, label: 'Totali', color: 'text-slate-900' },
-            { n: toSignContracts.length, label: 'Da firmare', color: 'text-orange-600' },
-            { n: signedContracts.length, label: 'Firmati', color: 'text-green-600' }].
-            map((s) =>
-            <div key={s.label} className="bg-white rounded-2xl border border-slate-200 py-3 text-center">
-                <div className={`text-2xl font-extrabold leading-none tabular-nums ${s.color}`}>{s.n}</div>
-                <div className="text-xs text-slate-500 mt-1.5">{s.label}</div>
-              </div>
-            )}
-          </div>
-
-          {toSignContracts.length > 0 &&
-        <div>
-          <h2 className="text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
-            <Edit className="w-5 h-5 text-orange-600" />
-            Da Firmare
-          </h2>
-          <div className="space-y-3">
-            {toSignContracts.map((contract) =>
-            <NeumorphicCard
-              key={contract.id}
-              className="p-4">
-
-                <div className="flex items-start justify-between gap-3 mb-3">
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-bold text-slate-800 text-sm lg:text-base mb-1 truncate">
-                      {contract.template_nome}
-                    </h3>
-                    <p className="text-xs text-slate-500">
-                      Inviato: {safeFormatDate(contract.data_invio)}
-                    </p>
-                  </div>
-                  <span className="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-bold whitespace-nowrap">
-                    Da Firmare
-                  </span>
-                </div>
-                
-                <div className="grid grid-cols-2 gap-2 mb-3">
-                  <div className="neumorphic-pressed p-2 rounded-lg">
-                    <p className="text-xs text-slate-500">Gruppo</p>
-                    <p className="text-sm font-bold text-slate-700">{contract.employee_group}</p>
-                  </div>
-                  <div className="neumorphic-pressed p-2 rounded-lg">
-                    <p className="text-xs text-slate-500">Ore/Sett</p>
-                    <p className="text-sm font-bold text-slate-700">{contract.ore_settimanali}h</p>
-                  </div>
-                </div>
-
-                <button
-                onClick={() => setViewingContract(contract)}
-                className="w-full bg-gradient-to-br from-blue-500 to-blue-600 h-12 rounded-2xl text-white font-bold flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(37,99,235,0.28)] text-sm active:scale-[0.98] transition">
-
-                  <Edit className="w-4 h-4" />
-                  Visualizza e Firma
-                </button>
-              </NeumorphicCard>
-            )}
-          </div>
+      <div className="space-y-2">
+          {toSignContracts.map((c) =>
+        <DocRiga
+          key={c.id}
+          titolo={c.template_nome}
+          sottotitolo={[c.employee_group, c.ore_settimanali && `${c.ore_settimanali}h/sett`, `inviato il ${safeFormatDate(c.data_invio)}`].filter(Boolean).join(' · ')}
+          daFirmare
+          onOpen={() => setViewingContract(c)} />
+        )}
+          {signedContracts.map((c) =>
+        <DocRiga
+          key={c.id}
+          titolo={c.template_nome}
+          sottotitolo={[c.ore_settimanali && `${c.ore_settimanali}h/sett`, `firmato il ${safeFormatDate(c.data_firma)}`].filter(Boolean).join(' · ')}
+          firmato
+          onOpen={() => setViewingContract(c)}>
+              <button type="button" onClick={() => scaricaContratto(c)} aria-label="Scarica" className={AZIONE}>
+                <Download className="w-4 h-4 text-slate-600" />
+              </button>
+            </DocRiga>
+        )}
+          {userContracts.length === 0 && <DocVuoto testo="Nessun contratto disponibile" />}
         </div>
-        }
-
-      {signedContracts.length > 0 &&
-        <div>
-          <h2 className="text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
-            <CheckCircle className="w-5 h-5 text-green-600" />
-            Firmati
-          </h2>
-          <div className="space-y-3">
-            {signedContracts.map((contract) =>
-            <NeumorphicCard key={contract.id} className="p-4">
-                <div className="flex items-start justify-between gap-3 mb-3">
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-bold text-slate-800 text-sm lg:text-base mb-1 truncate">
-                      {contract.template_nome}
-                    </h3>
-                    <p className="text-xs text-slate-500">
-                      Firmato: {safeFormatDate(contract.data_firma)}
-                    </p>
-                  </div>
-                  <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold whitespace-nowrap">
-                    Firmato
-                  </span>
-                </div>
-                
-                <div className="grid grid-cols-2 gap-2 mb-3">
-                  <div className="neumorphic-pressed p-2 rounded-lg">
-                    <p className="text-xs text-slate-500">Gruppo</p>
-                    <p className="text-sm font-bold text-slate-700">{contract.employee_group}</p>
-                  </div>
-                  <div className="neumorphic-pressed p-2 rounded-lg">
-                    <p className="text-xs text-slate-500">Ore/Sett</p>
-                    <p className="text-sm font-bold text-slate-700">{contract.ore_settimanali}h</p>
-                  </div>
-                </div>
-
-                <div className="flex gap-2">
-                  <button
-                  onClick={() => setViewingContract(contract)}
-                  className="flex-1 h-12 rounded-2xl bg-blue-50 text-blue-700 font-bold flex items-center justify-center gap-2 text-sm active:scale-[0.98] transition">
-
-                    <Eye className="w-4 h-4" />
-                    Visualizza
-                  </button>
-                  <button
-                  onClick={() => {
-                    const content = contract.contenuto_contratto || '';
-                    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-                    const url = window.URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = `${contract.template_nome || 'Contratto'}_firmato.txt`;
-                    document.body.appendChild(a);
-                    a.click();
-                    window.URL.revokeObjectURL(url);
-                    a.remove();
-                  }}
-                  className="h-12 px-5 rounded-2xl bg-slate-100 text-slate-700 font-bold flex items-center justify-center gap-2 text-sm active:scale-[0.98] transition">
-
-                    <Download className="w-4 h-4" />
-                    Scarica
-                  </button>
-                </div>
-              </NeumorphicCard>
-            )}
-          </div>
-        </div>
-        }
-
-          {userContracts.length === 0 &&
-        <NeumorphicCard className="p-8 text-center">
-              <FileText className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-              <p className="text-slate-500">Nessun contratto disponibile</p>
-            </NeumorphicCard>
-        }
-        </>
       }
 
       {/* Lettere Tab */}
       {activeTab === 'lettere' &&
-      <>
-          {/* Sezione Lettere di Richiamo */}
-          {lettereRichiamo.length > 0 &&
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 px-1">
-              <AlertTriangle className="w-4 h-4 text-orange-600" />
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">Lettere di richiamo</h2>
-            </div>
-
-          {/* Lettere di Richiamo Da Firmare */}
-          {lettereRichiamoDaFirmare.length > 0 &&
-          <div className="mb-4">
-              <h3 className="text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
-                <Edit className="w-5 h-5 text-orange-600" />
-                Da Firmare
-              </h3>
-              
-              <div className="space-y-4">
-                {lettereRichiamoDaFirmare.map((lettera) =>
-              <NeumorphicCard
-                key={lettera.id}
-                className="p-4">
-
-                    <div className="flex items-start justify-between gap-3 mb-4">
-                      <div className="min-w-0 flex-1">
-                        <h3 className="font-bold text-slate-800 text-base mb-2">
-                          {lettera.template_nome || 'Lettera di Richiamo'}
-                        </h3>
-                        <p className="text-xs text-slate-400">
-                          Inviata: {safeFormatDate(lettera.data_invio)}
-                        </p>
-                      </div>
-                      <span className="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-bold whitespace-nowrap">
-                        Urgente
-                      </span>
-                    </div>
-                    
-                    <button
-                  onClick={async () => {
-                    if (!lettera.data_visualizzazione) {
-                      await base44.entities.LetteraRichiamo.update(lettera.id, {
-                        data_visualizzazione: new Date().toISOString(),
-                        status: 'visualizzata'
-                      });
-                      queryClient.invalidateQueries({ queryKey: ['mie-lettere'] });
-                    }
-                    setViewingLetter(lettera);
-                    setSignatureName(currentUser?.nome_cognome || currentUser?.full_name || '');
-                  }}
-                  className="w-full bg-gradient-to-br from-blue-500 to-blue-600 h-12 rounded-2xl text-white font-bold flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(37,99,235,0.28)] text-sm active:scale-[0.98] transition">
-
-                      <Edit className="w-5 h-5" />
-                      Visualizza e Firma Subito
-                    </button>
-                  </NeumorphicCard>
-              )}
-              </div>
-            </div>
-          }
-
-          {/* Lettere di Richiamo Firmate */}
-          {lettereRichiamoFirmate.length > 0 &&
-          <div className="mt-6">
-              <h3 className="text-base font-semibold text-slate-600 mb-3 flex items-center gap-2">
-                <CheckCircle className="w-4 h-4 text-green-500" />
-                Firmate
-              </h3>
-              
-              <div className="space-y-2">
-                {lettereRichiamoFirmate.map((lettera) =>
-              <NeumorphicCard
-                key={lettera.id}
-                className="p-4">
-
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="min-w-0 flex-1">
-                        <h3 className="font-bold text-slate-800 text-sm mb-1">
-                          {lettera.template_nome || 'Lettera di Richiamo'}
-                        </h3>
-                        <p className="text-xs text-slate-400">
-                          Firmata: {safeFormatDate(lettera.data_firma)}
-                        </p>
-                      </div>
-                      <button
-                    onClick={() => {
-                      setViewingLetter(lettera);
-                      setSignatureName(currentUser?.nome_cognome || currentUser?.full_name || '');
-                    }}
-                    className="h-11 px-4 shrink-0 rounded-xl bg-blue-50 text-blue-700 text-sm font-bold flex items-center gap-1.5">
-
-                        <Eye className="w-3 h-3" />
-                        Vedi
-                      </button>
-                    </div>
-                  </NeumorphicCard>
-              )}
-              </div>
-            </div>
-          }
-
-          </div>
-          }
-
-          {/* Divider tra Lettere di Richiamo e Chiusure Procedura */}
-
-
-          {/* Sezione Chiusure Procedura */}
-          {chiusureProcedura.length > 0 &&
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 px-1">
-              <CheckCircle className="w-4 h-4 text-green-600" />
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">Chiusura procedura</h2>
-            </div>
-
-          {/* Chiusure Procedura Da Firmare */}
-          {chiusureProceduraDaFirmare.length > 0 &&
-          <div className="mb-4">
-              <h3 className="text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
-                <Edit className="w-5 h-5 text-green-600" />
-                Da Firmare
-              </h3>
-              
-              <div className="space-y-4">
-                {chiusureProceduraDaFirmare.map((lettera) =>
-              <NeumorphicCard
-                key={lettera.id}
-                className="p-4">
-
-                    <div className="flex items-start justify-between gap-3 mb-4">
-                      <div className="min-w-0 flex-1">
-                        <h3 className="font-bold text-slate-800 text-base mb-2">
-                          Chiusura Procedura
-                        </h3>
-                        <p className="text-xs text-slate-400">
-                          Inviata: {safeFormatDate(lettera.data_invio)}
-                        </p>
-                      </div>
-                      <span className="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-bold whitespace-nowrap">
-                        Da Firmare
-                      </span>
-                    </div>
-                    
-                    <button
-                  onClick={async () => {
-                    if (!lettera.data_visualizzazione) {
-                      await base44.entities.LetteraRichiamo.update(lettera.id, {
-                        data_visualizzazione: new Date().toISOString(),
-                        status: 'visualizzata'
-                      });
-                      queryClient.invalidateQueries({ queryKey: ['mie-lettere'] });
-                    }
-                    setViewingLetter(lettera);
-                    setSignatureName(currentUser?.nome_cognome || currentUser?.full_name || '');
-                  }}
-                  className="w-full bg-gradient-to-br from-blue-500 to-blue-600 h-12 rounded-2xl text-white font-bold flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(37,99,235,0.28)] text-sm active:scale-[0.98] transition">
-
-                      <Edit className="w-5 h-5" />
-                      Visualizza e Firma
-                    </button>
-                  </NeumorphicCard>
-              )}
-              </div>
-            </div>
-          }
-
-          {/* Chiusure Procedura Firmate */}
-          {chiusureProceduraFirmate.length > 0 &&
-          <div className="mt-6">
-              <h3 className="text-base font-semibold text-slate-600 mb-3 flex items-center gap-2">
-                <CheckCircle className="w-4 h-4 text-green-500" />
-                Firmate
-              </h3>
-              
-              <div className="space-y-2">
-                {chiusureProceduraFirmate.map((lettera) =>
-              <NeumorphicCard
-                key={lettera.id}
-                className="p-4">
-
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="min-w-0 flex-1">
-                        <h3 className="font-bold text-slate-800 text-sm mb-1">
-                          Chiusura Procedura
-                        </h3>
-                        <p className="text-xs text-slate-400">
-                          Firmata: {safeFormatDate(lettera.data_firma)}
-                        </p>
-                      </div>
-                      <button
-                    onClick={() => {
-                      setViewingLetter(lettera);
-                      setSignatureName(currentUser?.nome_cognome || currentUser?.full_name || '');
-                    }}
-                    className="h-11 px-4 shrink-0 rounded-xl bg-blue-50 text-blue-700 text-sm font-bold flex items-center gap-1.5">
-
-                        <Eye className="w-3 h-3" />
-                        Vedi
-                      </button>
-                    </div>
-                  </NeumorphicCard>
-              )}
-              </div>
-            </div>
-          }
-
-          </div>
-          }
-
-          {/* Empty State Globale */}
-          {lettereRichiamo.length === 0 && chiusureProcedura.length === 0 &&
-        <NeumorphicCard className="p-8 text-center">
-              <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-3" />
-              <p className="text-slate-500 font-medium">Nessun documento presente</p>
-              <p className="text-xs text-slate-400 mt-1">Tutto in regola!</p>
-            </NeumorphicCard>
-        }
-        </>
+      <div className="space-y-2">
+          {lettereDaFirmare.map((l) =>
+        <DocRiga
+          key={l.id}
+          icon={AlertTriangle}
+          titolo={titoloLettera(l)}
+          sottotitolo={`Inviata il ${safeFormatDate(l.data_invio)}`}
+          daFirmare
+          onOpen={() => openLetter(l)} />
+        )}
+          {lettereFirmate.map((l) =>
+        <DocRiga
+          key={l.id}
+          icon={AlertTriangle}
+          titolo={titoloLettera(l)}
+          sottotitolo={`Firmata il ${safeFormatDate(l.data_firma)}`}
+          firmato
+          onOpen={() => openLetter(l)} />
+        )}
+          {lettere.length === 0 && <DocVuoto icon={CheckCircle} testo="Nessuna lettera, tutto in regola" />}
+        </div>
       }
 
       {/* Buste Paga Tab */}
       {activeTab === 'buste_paga' &&
-      <>
-          {mieBustePaga.length === 0 ?
-        <NeumorphicCard className="p-8 text-center">
-              <DollarSign className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-              <p className="text-slate-500">Nessuna busta paga disponibile</p>
-            </NeumorphicCard> :
-
-        <div className="space-y-3">
-              {mieBustePaga.map((busta) =>
-          <NeumorphicCard key={busta.id} className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="font-bold text-slate-800">
-                        {new Date(busta.mese + '-01').toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })}
-                      </h3>
-                      <p className="text-xs text-slate-500 mt-1">
-                        Disponibile dal: {new Date(busta.created_date).toLocaleDateString('it-IT')}
-                      </p>
-                    </div>
-                    <a
-                href={busta.mio_pdf_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="h-11 px-4 shrink-0 rounded-xl bg-blue-50 text-blue-700 font-bold flex items-center gap-2 text-sm">
-
-                      <Download className="w-4 h-4" />
-                      Scarica
-                    </a>
-                  </div>
-                </NeumorphicCard>
-          )}
-            </div>
-        }
-        </>
-      }
-
-      {/* Regolamento Tab */}
-      {activeTab === 'regolamento' &&
-      <>
-          {regolamentiDaFirmare.length > 0 &&
-        <div>
-              <h2 className="text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
-                <Edit className="w-5 h-5 text-orange-600" />
-                Da Firmare
-              </h2>
-              <div className="space-y-3">
-                {regolamentiDaFirmare.map((reg) =>
-            <NeumorphicCard
-              key={reg.id}
-              className="p-4">
-
-                    <div className="flex items-start justify-between gap-3 mb-3">
-                      <div className="min-w-0 flex-1">
-                        <h3 className="font-bold text-slate-800 text-sm mb-1">
-                          {reg.titolo || 'Regolamento Dipendenti'}
-                        </h3>
-                        <p className="text-xs text-slate-500">
-                          Versione {reg.versione}
-                        </p>
-                      </div>
-                      <span className="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-bold">
-                        Da Firmare
-                      </span>
-                    </div>
-                    
-                    <button
-                onClick={() => {
-                  setViewingRegolamento(reg);
-                  setSignatureName(currentUser?.nome_cognome || currentUser?.full_name || '');
-                }}
-                className="w-full bg-gradient-to-br from-blue-500 to-blue-600 h-12 rounded-2xl text-white font-bold flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(37,99,235,0.28)] text-sm active:scale-[0.98] transition">
-
-                      <Edit className="w-4 h-4" />
-                      Visualizza e Firma
-                    </button>
-                  </NeumorphicCard>
-            )}
-              </div>
-            </div>
-        }
-
-          {regolamentiFirmati.length > 0 &&
-        <div className="mt-4">
-              <h2 className="text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
-                <CheckCircle className="w-5 h-5 text-green-600" />
-                Firmati
-              </h2>
-              <div className="space-y-3">
-                {regolamentiFirmati.map((rf) => {
-              const reg = regolamenti.find((r) => r.id === rf.regolamento_id);
-              return (
-                <NeumorphicCard key={rf.id} className="p-4">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0 flex-1">
-                          <h3 className="font-bold text-slate-800 text-sm mb-1">
-                            {reg?.titolo || 'Regolamento Dipendenti'}
-                          </h3>
-                          <p className="text-xs text-slate-500">
-                            Versione {rf.regolamento_versione}
-                          </p>
-                          <p className="text-xs text-slate-400 mt-1">
-                            Firmato: {safeFormatDate(rf.data_firma)}
-                          </p>
-                        </div>
-                        <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold">
-                          Firmato
-                        </span>
-                      </div>
-                    </NeumorphicCard>);
-
-            })}
-              </div>
-            </div>
-        }
-
-          {regolamentiDaFirmare.length === 0 && regolamentiFirmati.length === 0 &&
-        <NeumorphicCard className="p-8 text-center">
-              <BookOpen className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-              <p className="text-slate-500">Nessun regolamento disponibile</p>
-            </NeumorphicCard>
-        }
-        </>
+      <div className="space-y-2">
+          {mieBustePaga.map((busta) =>
+        <DocRiga
+          key={busta.id}
+          icon={DollarSign}
+          titolo={<span className="capitalize">{new Date(busta.mese + '-01').toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })}</span>}
+          sottotitolo={`Disponibile dal ${new Date(busta.created_date).toLocaleDateString('it-IT')}`}>
+              <a
+            href={busta.mio_pdf_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="h-10 px-3.5 shrink-0 rounded-xl bg-blue-50 text-blue-700 text-sm font-bold flex items-center gap-1.5">
+                <Download className="w-4 h-4" />
+                Scarica
+              </a>
+            </DocRiga>
+        )}
+          {mieBustePaga.length === 0 && <DocVuoto icon={DollarSign} testo="Nessuna busta paga disponibile" />}
+        </div>
       }
 
       {viewingContract &&
@@ -971,86 +541,13 @@ export default function ContrattiDipendente() {
 
       {/* Altri Documenti Tab */}
       {activeTab === 'altri' && (
-        <div className="space-y-6">
+        <div className="space-y-2">
           <ComodatoDivisaDipendente currentUser={currentUser} />
-          <AltriDocumentiDipendente currentUser={currentUser} />
+          <AltriDocumentiDipendente currentUser={currentUser} nascondiVuoto={comodati.length > 0} />
         </div>
       )}
 
-      {/* Regolamento Viewing Modal */}
-      {viewingRegolamento &&
-      <div className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-[120] p-0">
-          <div className="w-full h-full flex flex-col bg-white">
-            <div className="bg-gradient-to-br from-slate-50 to-slate-100 p-4 shadow-lg flex items-center justify-between">
-              <h2 className="text-lg lg:text-xl font-bold text-slate-800">
-                {viewingRegolamento.titolo || 'Regolamento Dipendenti'}
-              </h2>
-              <button
-              onClick={() => {
-                setViewingRegolamento(null);
-                setSignatureName('');
-              }}
-              className="nav-button p-2 rounded-lg">
 
-                <X className="w-5 h-5 text-slate-700" />
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto p-4 lg:p-8 bg-white">
-              <div className="max-w-4xl mx-auto">
-                <div className="neumorphic-pressed p-6 rounded-xl mb-6">
-                  <pre className="whitespace-pre-wrap text-sm lg:text-base text-slate-700 font-sans leading-relaxed">
-                    {viewingRegolamento.contenuto}
-                  </pre>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-gradient-to-br from-slate-50 to-slate-100 p-4 shadow-2xl">
-              <div className="max-w-4xl mx-auto">
-                <div className="space-y-3">
-                  <div>
-                    <label className="text-sm font-medium text-slate-700 mb-2 block">
-                      Firma Digitale (Nome Completo)
-                    </label>
-                    <input
-                    type="text"
-                    value={signatureName}
-                    onChange={(e) => setSignatureName(e.target.value)}
-                    placeholder="Mario Rossi"
-                    className="w-full neumorphic-pressed px-4 py-3 rounded-xl text-slate-700 outline-none" />
-
-                  </div>
-
-                  <button
-                  onClick={handleSignRegolamento}
-                  disabled={!signatureName.trim() || signRegolamentoMutation.isPending}
-                  className="w-full bg-gradient-to-r from-green-500 to-emerald-600 px-6 py-4 rounded-xl text-white font-bold flex items-center justify-center gap-2 disabled:opacity-50 shadow-lg text-base">
-
-                    {signRegolamentoMutation.isPending ?
-                  <>
-                        <div className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        Firma in corso...
-                      </> :
-
-                  <>
-                        <CheckCircle className="w-6 h-6" />
-                        Accetto e Firmo il Regolamento
-                      </>
-                  }
-                  </button>
-
-                  <div className="neumorphic-pressed p-3 rounded-xl bg-blue-50">
-                    <p className="text-xs text-blue-800 text-center">
-                      ℹ️ Firmando accetti i termini del regolamento aziendale
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      }
     </div>);
 
 }

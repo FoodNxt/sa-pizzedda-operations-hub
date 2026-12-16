@@ -2,8 +2,9 @@ import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
-  Shirt, CheckCircle, Edit, Eye, X, Loader2, Download
+  Shirt, CheckCircle, X, Loader2, Download
 } from "lucide-react";
+import DocRiga, { AZIONE } from "./DocRiga";
 import { downloadComodatoPDF } from "./downloadComodatoPDF";
 import NeumorphicCard from "../neumorphic/NeumorphicCard";
 
@@ -69,88 +70,35 @@ export default function ComodatoDivisaDipendente({ currentUser }) {
 
   return (
     <>
-      {toSign.length > 0 && (
-        <div>
-          <h2 className="text-base lg:text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
-            <Edit className="w-4 h-4 lg:w-5 lg:h-5 text-orange-600" /> Da Firmare ({toSign.length})
-          </h2>
-          <div className="space-y-3">
-            {toSign.map(c => (
-              <NeumorphicCard key={c.id} className="p-3 lg:p-4 border-2 border-orange-300">
-                <div className="flex flex-col gap-2 mb-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-bold text-slate-800 text-sm lg:text-base">Comodato d'Uso Divisa</h3>
-                      <p className="text-xs text-slate-500">
-                        {(c.elementi_consegnati || []).map(e => `${e.nome} x${e.quantita}`).join(', ')}
-                      </p>
-                      <p className="text-xs text-slate-500">Valore: € {(c.valore_totale || 0).toFixed(2)}</p>
-                    </div>
-                    <span className="px-2 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-bold whitespace-nowrap flex-shrink-0">
-                      Da Firmare
-                    </span>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setViewingDoc(c)}
-                  className="w-full bg-gradient-to-r from-orange-500 to-red-600 px-4 py-3 rounded-xl text-white font-medium flex items-center justify-center gap-2 text-sm"
-                >
-                  <Edit className="w-4 h-4" /> Visualizza e Firma
-                </button>
-              </NeumorphicCard>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {signed.length > 0 && (
-        <div>
-          <h2 className="text-base lg:text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
-            <CheckCircle className="w-4 h-4 lg:w-5 lg:h-5 text-green-600" /> Firmati ({signed.length})
-          </h2>
-          <div className="space-y-3">
-            {signed.map(c => (
-              <NeumorphicCard key={c.id} className="p-3 lg:p-4">
-                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3">
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-bold text-slate-800 text-sm lg:text-base">Comodato d'Uso Divisa</h3>
-                    <p className="text-xs text-slate-500">
-                      {(c.elementi_consegnati || []).map(e => `${e.nome} x${e.quantita}`).join(', ')}
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      Firmato: {c.data_firma ? new Date(c.data_firma).toLocaleDateString('it-IT') : 'N/A'}
-                    </p>
-                  </div>
-                  <div className="flex gap-2 flex-shrink-0">
-                    <button onClick={() => setViewingDoc(c)} className="nav-button p-2 rounded-lg">
-                      <Eye className="w-4 h-4 text-blue-600" />
-                    </button>
-                    <button
-                      onClick={() => handleDownloadPDF(c)}
-                      disabled={downloadingId === c.id}
-                      className="nav-button p-2 rounded-lg"
-                      title="Scarica PDF firmato"
-                    >
-                      {downloadingId === c.id ? (
-                        <Loader2 className="w-4 h-4 text-green-600 animate-spin" />
-                      ) : (
-                        <Download className="w-4 h-4 text-green-600" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-              </NeumorphicCard>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {comodati.length === 0 && (
-        <NeumorphicCard className="p-8 text-center">
-          <Shirt className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-          <p className="text-slate-500">Nessun contratto di comodato disponibile</p>
-        </NeumorphicCard>
-      )}
+      {toSign.map(c => (
+        <DocRiga
+          key={c.id}
+          icon={Shirt}
+          titolo="Comodato d'uso divisa"
+          sottotitolo={(c.elementi_consegnati || []).map(e => `${e.nome} x${e.quantita}`).join(', ')}
+          daFirmare
+          onOpen={() => setViewingDoc(c)} />
+      ))}
+      {signed.map(c => (
+        <DocRiga
+          key={c.id}
+          icon={Shirt}
+          titolo="Comodato d'uso divisa"
+          sottotitolo={`Firmato il ${c.data_firma ? new Date(c.data_firma).toLocaleDateString('it-IT') : 'N/A'}`}
+          firmato
+          onOpen={() => setViewingDoc(c)}>
+          <button
+            type="button"
+            onClick={() => handleDownloadPDF(c)}
+            disabled={downloadingId === c.id}
+            aria-label="Scarica PDF firmato"
+            className={AZIONE}>
+            {downloadingId === c.id ?
+              <Loader2 className="w-4 h-4 text-slate-600 animate-spin" /> :
+              <Download className="w-4 h-4 text-slate-600" />}
+          </button>
+        </DocRiga>
+      ))}
 
       {viewingDoc && (
         <div className="fixed inset-0 flex flex-col bg-white" style={{ zIndex: 99999 }}>
