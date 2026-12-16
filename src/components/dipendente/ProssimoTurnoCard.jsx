@@ -40,7 +40,7 @@ export default function ProssimoTurnoCard({
         {!inCorso && diffMs > 0 &&
           <div className="flex items-baseline gap-1.5 rounded-full bg-blue-50 px-3 py-1">
             <span className="text-lg font-extrabold text-blue-600 leading-none tabular-nums">
-              {ore < 2 ? `${ore}h ${minuti}m` : `${ore}h`}
+              {ore > 0 ? `${ore}h ${minuti}m` : `${minuti}m`}
             </span>
             <span className="text-xs text-slate-500">al turno</span>
           </div>
@@ -110,7 +110,7 @@ export default function ProssimoTurnoCard({
             {loadingGPS ? <Loader2 className="w-6 h-6 animate-spin" /> : <LogIn className="w-6 h-6" />}
             Timbra Entrata
           </button>
-          {!status.canTimbra && status.reason &&
+          {!status.canTimbra && status.reason && !status.reason.endsWith("al turno") &&
             <div className="flex items-center gap-2 rounded-xl bg-amber-50 border border-amber-100 px-3.5 py-2.5 text-sm font-medium text-amber-800">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               {status.reason}
