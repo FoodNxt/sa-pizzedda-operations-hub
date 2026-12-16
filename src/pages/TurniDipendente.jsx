@@ -1574,7 +1574,8 @@ export default function TurniDipendente() {
               {/* Form e Attività da completare - SOLO PER PROSSIMO TURNO */}
               {(() => {
               // PRIMA controlla se esistono schemi StrutturaTurno applicabili
-              const attivita = getAttivitaTurno(prossimoTurno);
+              // Restano solo le attività con un form o un corso: quelle da segnare a mano non si mostrano più
+              const attivita = getAttivitaTurno(prossimoTurno).filter((att) => att.form_page || att.richiede_form || att.corsi_ids?.length > 0);
 
               // Se non ci sono schemi StrutturaTurno applicabili, NON mostrare nessuna attività
               // (anche se ci sono form nel FormTrackerConfig)
@@ -1650,19 +1651,6 @@ export default function TurniDipendente() {
 
                                     <FileText className="w-4 h-4" /> Compila Form
                                   </Link>
-                              }
-                                 {!isFormActivity && !isCorsoActivity && !att.isPagamentoStraordinari &&
-                              <button
-                                onClick={() => completaAttivitaMutation.mutate({
-                                  turno: prossimoTurno,
-                                  attivitaNome: att.nome,
-                                  oraAttivita: att.ora_inizio
-                                })}
-                                disabled={completaAttivitaMutation.isPending}
-                                className="flex-1 px-4 py-2.5 bg-green-500 text-white text-sm font-medium rounded-xl flex items-center justify-center gap-2 hover:bg-green-600 shadow-sm">
-
-                                     <Check className="w-4 h-4" /> Segna Fatto
-                                   </button>
                               }
                                  {att.isPagamentoStraordinari &&
                               <button
@@ -1856,16 +1844,6 @@ export default function TurniDipendente() {
                         </div>
                     )}
                     </div>
-                    
-                    {/* Warning se non tutto completato e turno in corso */}
-                    {prossimoTurno.timbratura_entrata && !tuttoCompleto &&
-                  <div className="mt-4 p-3 bg-orange-100 rounded-xl border border-orange-300">
-                        <p className="text-sm text-orange-800 flex items-center gap-2">
-                          <AlertTriangle className="w-4 h-4" />
-                          Completa tutte le attività prima di timbrare l'uscita
-                        </p>
-                      </div>
-                  }
                   </div>);
 
             })()}
@@ -1933,27 +1911,7 @@ export default function TurniDipendente() {
 
               {/* Bottone Timbra Uscita - hidden in read-only mode */}
               {!isPreContractReadOnly && prossimoTurnoStatus.inCorso && (() => {
-              // Verifica se tutte le attività sono completate
-              const formDovuti = getFormDovutiPerTurno(prossimoTurno);
-              const attivita = getAttivitaTurno(prossimoTurno);
-
-              // Se non ci sono attività da fare, permetti sempre timbratura
-              const haAttivita = attivita.length > 0;
-
-              const isUscActDone = (att) => isActivityCompleted(attivitaCompletate, prossimoTurno.id, att, isAttivitaCompletata);
-              const allAttivitaComplete = attivita.every(isUscActDone);
-              const formNonAssociatiComplete = formDovuti.filter((form) => !attivita.some((a) => a.form_page === form.page)).every((f) => f.completato);
-              const tuttoCompleto = !haAttivita || allAttivitaComplete && formNonAssociatiComplete;
-              const attivitaNonComplete = attivita.filter((att) => !isUscActDone(att));
-
               const handleTimbraUscita = () => {
-                if (haAttivita && !tuttoCompleto) {
-                  const listaAttivita = attivitaNonComplete.map((a) => `• ${a.nome}`).join('\n');
-                  const conferma = window.confirm(
-                    `⚠️ ATTENZIONE\n\nHai ancora attività non completate:\n\n${listaAttivita}\n\nSei sicuro di voler timbrare l'uscita?`
-                  );
-                  if (!conferma) return;
-                }
                 handleTimbra(prossimoTurno, 'uscita');
               };
 
@@ -1978,17 +1936,6 @@ export default function TurniDipendente() {
                   <p className="text-sm text-center mt-2 text-orange-600 font-medium">
                         {prossimoTurnoStatus.reason}
                       </p>
-                  }
-                    {haAttivita && !tuttoCompleto && prossimoTurnoStatus.canTimbra &&
-                  <div className="mt-3 p-3 bg-orange-100 rounded-xl border border-orange-300">
-                        <p className="text-sm text-orange-800 flex items-center gap-2">
-                          <AlertTriangle className="w-4 h-4" />
-                          Attività non completate: {attivitaNonComplete.length}
-                        </p>
-                        <p className="text-xs text-orange-700 mt-1">
-                          Puoi timbrare ma ricorda di completare le attività
-                        </p>
-                      </div>
                   }
                   </>);
 
