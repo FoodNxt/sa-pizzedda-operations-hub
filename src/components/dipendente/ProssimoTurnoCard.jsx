@@ -1,14 +1,14 @@
 import moment from "moment";
 import { motion } from "framer-motion";
-import { Clock, Timer, MapPin, Users, LogIn, LogOut, Loader2, AlertTriangle, CheckCircle } from "lucide-react";
+import { Clock, Timer, MapPin, LogIn, LogOut, Loader2, AlertTriangle, CheckCircle } from "lucide-react";
 import TurnoPausaControls from "./TurnoPausaControls";
 import TurnoColleghi from "./TurnoColleghi";
 
-const BTN = "w-full h-[60px] rounded-2xl flex items-center justify-center gap-2 text-lg font-bold transition active:scale-[0.98]";
+const BTN = "w-full h-14 rounded-2xl flex items-center justify-center gap-2 text-lg font-bold transition active:scale-[0.98]";
 const BTN_OFF = "bg-slate-200 text-slate-400 cursor-not-allowed";
 
 export default function ProssimoTurnoCard({
-  turno, status, now, storeName, readOnly, tipoTurnoConfigs, onScambia, onTimbra,
+  turno, status, now, storeName, readOnly, tipoTurnoConfigs, onTimbra,
   loadingGPS, timbraPending, onRequestGPS, pausa, colleghi
 }) {
   const inCorso = status.inCorso;
@@ -20,7 +20,7 @@ export default function ProssimoTurnoCard({
 
   const tipoConfig = tipoTurnoConfigs.find((tc) => tc.tipo_turno === (turno.tipo_turno || "Normale"));
   const richiedeTimbratura = !tipoConfig || tipoConfig.richiede_timbratura !== false;
-  const puoScambiare = !readOnly && !inCorso && !turno.timbratura_entrata && !turno.timbratura_uscita && turnoStart.isAfter(moment());
+  const scambioRichiesto = !inCorso && !turno.timbratura_entrata && turno.richiesta_scambio?.stato === "pending";
   const timbraOff = !status.canTimbra || loadingGPS || timbraPending;
   const durata = status.durataLavorata;
   const due = (n) => String(n).padStart(2, "0");
@@ -30,30 +30,22 @@ export default function ProssimoTurnoCard({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className="bg-white rounded-3xl border border-slate-200 shadow-[0_8px_24px_rgba(40,50,110,0.08)] p-5 space-y-4">
+      className="bg-white rounded-3xl border border-slate-200 shadow-[0_8px_24px_rgba(40,50,110,0.08)] p-4 space-y-3">
 
-      <div className="flex items-center justify-between gap-3 min-h-[40px]">
-        <div className="flex items-center gap-2 text-slate-500 text-[13px] font-bold uppercase tracking-wider">
-          {inCorso ? <Timer className="w-5 h-5" /> : <Clock className="w-5 h-5" />}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-slate-500 text-xs font-bold uppercase tracking-wider">
+          {inCorso ? <Timer className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
           {inCorso ? "Turno in Corso" : "Prossimo Turno"}
         </div>
-        {puoScambiare && (turno.richiesta_scambio?.stato === "pending" ?
-          <span className="px-3 py-2 rounded-full bg-amber-100 text-amber-800 text-sm font-semibold">Scambio richiesto</span> :
-          <button
-            onClick={() => onScambia(turno)}
-            className="h-11 px-4 rounded-full bg-slate-100 text-slate-800 text-sm font-semibold flex items-center gap-2 transition active:scale-95 active:bg-slate-200">
-            <Users className="w-4 h-4" /> Scambia
-          </button>)}
+        {!inCorso && diffMs > 0 &&
+          <div className="flex items-baseline gap-1.5 rounded-full bg-blue-50 px-3 py-1">
+            <span className="text-lg font-extrabold text-blue-600 leading-none tabular-nums">
+              {ore < 2 ? `${ore}h ${minuti}m` : `${ore}h`}
+            </span>
+            <span className="text-xs text-slate-500">al turno</span>
+          </div>
+        }
       </div>
-
-      {!inCorso && diffMs > 0 &&
-        <div className="rounded-2xl bg-slate-100 px-5 py-4 flex items-baseline gap-2">
-          <span className="text-5xl font-extrabold text-blue-600 leading-none tabular-nums">
-            {ore < 2 ? `${ore}h ${minuti}m` : `${ore}h`}
-          </span>
-          <span className="text-base text-slate-500">al turno</span>
-        </div>
-      }
 
       {inCorso && durata &&
         <div className="rounded-2xl bg-green-50 border border-green-200 px-5 py-4">
@@ -80,20 +72,25 @@ export default function ProssimoTurnoCard({
       }
 
       <div>
-        <div className="text-[26px] leading-tight font-extrabold text-slate-900 capitalize">{giorno}</div>
-        <div className="mt-3 flex items-center gap-2 text-[22px] font-bold text-slate-900 tabular-nums">
-          <Clock className="w-5 h-5 text-slate-400 shrink-0" />
+        <div className="text-xl leading-tight font-extrabold text-slate-900 capitalize">{giorno}</div>
+        <div className="mt-1.5 flex items-center gap-2 text-lg font-bold text-slate-900 tabular-nums">
+          <Clock className="w-4 h-4 text-slate-400 shrink-0" />
           {turno.ora_inizio} – {turno.ora_fine}
         </div>
-        <div className="mt-1.5 flex items-center gap-2 text-base">
-          <MapPin className="w-5 h-5 text-slate-400 shrink-0" />
+        <div className="mt-1 flex items-center gap-2 text-sm">
+          <MapPin className="w-4 h-4 text-slate-400 shrink-0" />
           <span className="font-semibold text-slate-800">{storeName}</span>
           <span className="w-1 h-1 rounded-full bg-slate-300" />
           <span className="text-slate-500">{turno.ruolo}</span>
         </div>
         {turno.tipo_turno && turno.tipo_turno !== "Normale" &&
-          <div className="mt-3 inline-flex px-3 py-1.5 rounded-full bg-purple-100 text-purple-700 text-[13px] font-semibold">
+          <div className="mt-2 inline-flex px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-semibold">
             {turno.tipo_turno}
+          </div>
+        }
+        {scambioRichiesto &&
+          <div className="mt-2 ml-1 inline-flex px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold">
+            Scambio richiesto
           </div>
         }
         {turno.is_prova &&

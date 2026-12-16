@@ -300,6 +300,10 @@ export default function FormsDipendente() {
     }
   }
 
+  // Form non più in uso: nascosti dall'elenco
+  const FORM_NON_USATI = ['ControlloPuliziaCassiere', 'ControlloPuliziaPizzaiolo', 'ConteggioCassa', 'Impasto', 'Precotture', 'FormTeglieButtate', 'ValutazioneProvaForm', 'FormSprechi', 'ImpastoPreciso'];
+  filteredForms = filteredForms.filter((f) => !FORM_NON_USATI.includes(f.url));
+
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       <div className="mb-6">

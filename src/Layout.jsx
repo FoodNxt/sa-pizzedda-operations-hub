@@ -1444,8 +1444,19 @@ export default function Layout({ children, currentPageName }) {
         }
       `}</style>
 
+      {/* Dipendente: solo tasto indietro nelle pagine interne */}
+      {normalizedUserType === 'dipendente' && !bottomNavItems.some(item => item.url === location.pathname) && (
+        <button
+          onClick={() => navigate(-1)}
+          aria-label="Indietro"
+          className="lg:hidden fixed top-3 left-3 z-[60] w-11 h-11 rounded-full bg-white border border-slate-200 shadow-md flex items-center justify-center active:scale-95 transition"
+        >
+          <ChevronRight className="w-5 h-5 text-slate-700 rotate-180" />
+        </button>
+      )}
+
       {/* Mobile Header */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 z-[60] mx-2 mt-2">
+      <div className={`${normalizedUserType === 'dipendente' ? 'hidden' : 'lg:hidden'} fixed top-0 left-0 right-0 z-[60] mx-2 mt-2`}>
         <div className="neumorphic-card p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -1732,7 +1743,7 @@ export default function Layout({ children, currentPageName }) {
         {/* Main Content */}
         <main className={`
           flex-1 min-h-screen compact-layout
-          ${normalizedUserType === 'dipendente' ? 'pt-28 pb-52 lg:pt-8 lg:pb-8 lg:ml-0' : normalizedUserType !== 'admin' ? 'pt-36 pb-48 lg:pt-16 lg:pb-8' : 'pt-24 pb-8 lg:pt-0 lg:pb-0'} 
+          ${normalizedUserType === 'dipendente' ? `${bottomNavItems.some(item => item.url === location.pathname) ? 'pt-4' : 'pt-16'} pb-52 lg:pt-8 lg:pb-8 lg:ml-0` : normalizedUserType !== 'admin' ? 'pt-36 pb-48 lg:pt-16 lg:pb-8' : 'pt-24 pb-8 lg:pt-0 lg:pb-0'} 
           px-3 py-3 lg:px-6 lg:py-4
         `}>
           <PullToRefresh

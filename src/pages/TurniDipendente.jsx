@@ -1308,9 +1308,9 @@ export default function TurniDipendente() {
 
   return (
     <ProtectedPage pageName="TurniDipendente">
-      <div className="max-w-4xl mx-auto space-y-6">
+      <div className="max-w-4xl mx-auto space-y-4">
         {/* Header */}
-        <div className="space-y-4">
+        <div className="space-y-3">
           <div>
             <h1 className="bg-clip-text text-slate-50 text-3xl font-bold from-slate-700 to-slate-900">I Miei Turni
 
@@ -1384,7 +1384,6 @@ export default function TurniDipendente() {
           storeName={getStoreName(prossimoTurno.store_id)}
           readOnly={isPreContractReadOnly}
           tipoTurnoConfigs={tipoTurnoConfigs}
-          onScambia={openScambioModal}
           onTimbra={handleTimbra}
           loadingGPS={loadingGPS}
           timbraPending={timbraMutation.isPending}
