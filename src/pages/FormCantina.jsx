@@ -17,6 +17,7 @@ import NeumorphicCard from "../components/neumorphic/NeumorphicCard";
 import NeumorphicButton from "../components/neumorphic/NeumorphicButton";
 import BannerInventario2 from "@/components/inventario2/BannerInventario2";
 import { filtraPerFrequenza } from "@/lib/frequenzaInventario";
+import useUltimiConteggi from "@/hooks/useUltimiConteggi";
 
 export default function FormCantina() {
   const navigate = useNavigate();
@@ -71,6 +72,8 @@ export default function FormCantina() {
     queryFn: () => base44.entities.FrequenzaInventario.list(),
   });
 
+  const ultimiConteggi = useUltimiConteggi('RilevazioneInventarioCantina', selectedStore, frequenze);
+
   // Filter cantina products by in_uso_per_store for selected store
   const products = React.useMemo(() => {
     if (!selectedStore) return allCantinaProducts;
@@ -84,8 +87,8 @@ export default function FormCantina() {
         return p.assigned_stores.includes(selectedStore);
       }
       return true;
-    }), frequenze, selectedStore);
-  }, [allCantinaProducts, selectedStore, frequenze]);
+    }), frequenze, selectedStore, ultimiConteggi);
+  }, [allCantinaProducts, selectedStore, frequenze, ultimiConteggi]);
 
   const handleQuantityChange = (productId, value) => {
     setQuantities(prev => ({

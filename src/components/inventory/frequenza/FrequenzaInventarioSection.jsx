@@ -5,6 +5,7 @@ import { CalendarClock, Search, Loader2 } from 'lucide-react';
 import NeumorphicCard from '@/components/neumorphic/NeumorphicCard';
 import { prodottiNelForm } from '@/lib/frequenzaInventario';
 import FrequenzaRow from './FrequenzaRow';
+import RiepilogoVociSettimana from './RiepilogoVociSettimana';
 import FrequenzaDialog from './FrequenzaDialog';
 
 const POSIZIONI = ['Tutti', 'Negozio', 'Cantina', 'Semilavorato'];
@@ -94,6 +95,8 @@ export default function FrequenzaInventarioSection() {
           </div>
         </div>
       </div>
+
+      <RiepilogoVociSettimana catalogo={catalogo} stores={stores} frequenze={frequenze} />
 
       {isLoading ? (
         <div className="py-12 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div>
