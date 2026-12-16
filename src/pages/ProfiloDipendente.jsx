@@ -3,22 +3,21 @@ import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   User,
-  Mail,
   Save,
   AlertCircle,
   CheckCircle,
-  Edit,
   Phone,
   Calendar,
   MapPin,
   ShoppingBag,
-  Upload,
   FileText,
-  X,
   CreditCard,
   Trash2,
   LogOut } from
 'lucide-react';
+import ProfiloHeader from "../components/profilo/ProfiloHeader";
+import ProfiloDatiView from "../components/profilo/ProfiloDatiView";
+import DocumentoUpload from "../components/profilo/DocumentoUpload";
 import NeumorphicCard from "../components/neumorphic/NeumorphicCard";
 import PageHeader from "../components/dipendente/PageHeader";
 
@@ -265,47 +264,7 @@ export default function ProfiloDipendente() {
         </NeumorphicCard>
       }
 
-      {/* Profile Header */}
-      <NeumorphicCard className="p-4 lg:p-6">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
-          <div className="flex items-center gap-3">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-lg flex-shrink-0">
-              <span className="text-2xl font-bold text-white">
-                {(user?.nome_cognome || user?.full_name || 'U').charAt(0).toUpperCase()}
-              </span>
-            </div>
-            <div className="min-w-0">
-              <h2 className="text-lg lg:text-xl font-bold text-slate-800 truncate">
-                {user?.nome_cognome || user?.full_name || 'Nome non impostato'}
-              </h2>
-              <p className="text-sm text-slate-500 truncate">
-                {user?.ruoli_dipendente && user.ruoli_dipendente.length > 0 ?
-                user.ruoli_dipendente.join(', ') :
-                'Dipendente'}
-              </p>
-            </div>
-          </div>
-
-          {!editing &&
-          <button
-            onClick={() => setEditing(true)}
-            className="nav-button px-4 py-2 rounded-xl text-blue-600 hover:text-blue-700 transition-colors flex items-center gap-2 whitespace-nowrap">
-
-              <Edit className="w-4 h-4" />
-              <span className="text-sm font-medium">Modifica</span>
-            </button>
-          }
-        </div>
-
-        {/* Email (Read-only) */}
-        <div className="neumorphic-pressed p-3 rounded-xl bg-slate-50">
-          <label className="text-xs font-medium text-slate-500 mb-1 block flex items-center gap-2">
-            <Mail className="w-3 h-3" />
-            Email
-          </label>
-          <p className="text-sm text-slate-700 font-medium break-all">{user?.email}</p>
-        </div>
-      </NeumorphicCard>
+      <ProfiloHeader user={user} editing={editing} onEdit={() => setEditing(true)} />
 
       {/* Dati Anagrafici */}
       <NeumorphicCard className="p-4 lg:p-6">
@@ -325,7 +284,7 @@ export default function ProfiloDipendente() {
               value={formData.nome_cognome}
               onChange={(e) => setFormData({ ...formData, nome_cognome: e.target.value })}
               placeholder="Mario Rossi"
-              className="w-full neumorphic-pressed px-4 py-3 rounded-xl text-slate-700 outline-none text-sm" />
+              className="w-full h-12 px-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 outline-none focus:border-blue-500 focus:bg-white text-sm" />
 
             </div>
 
@@ -360,7 +319,7 @@ export default function ProfiloDipendente() {
                 type="date"
                 value={formData.data_nascita}
                 onChange={(e) => setFormData({ ...formData, data_nascita: e.target.value })}
-                className="w-full neumorphic-pressed px-4 py-3 rounded-xl text-slate-700 outline-none text-sm" />
+                className="w-full h-12 px-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 outline-none focus:border-blue-500 focus:bg-white text-sm" />
 
               </div>
 
@@ -374,7 +333,7 @@ export default function ProfiloDipendente() {
                 value={formData.citta_nascita}
                 onChange={(e) => setFormData({ ...formData, citta_nascita: e.target.value })}
                 placeholder="Milano"
-                className="w-full neumorphic-pressed px-4 py-3 rounded-xl text-slate-700 outline-none text-sm" />
+                className="w-full h-12 px-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 outline-none focus:border-blue-500 focus:bg-white text-sm" />
 
               </div>
 
@@ -388,7 +347,7 @@ export default function ProfiloDipendente() {
                 onChange={(e) => setFormData({ ...formData, codice_fiscale: e.target.value.toUpperCase() })}
                 placeholder="RSSMRA80A01H501Z"
                 maxLength={16}
-                className="w-full neumorphic-pressed px-4 py-3 rounded-xl text-slate-700 outline-none uppercase text-sm" />
+                className="w-full h-12 px-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 outline-none focus:border-blue-500 focus:bg-white uppercase text-sm" />
 
               </div>
 
@@ -402,7 +361,7 @@ export default function ProfiloDipendente() {
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 placeholder="+39 333 1234567"
-                className="w-full neumorphic-pressed px-4 py-3 rounded-xl text-slate-700 outline-none text-sm" />
+                className="w-full h-12 px-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 outline-none focus:border-blue-500 focus:bg-white text-sm" />
 
               </div>
             </div>
@@ -417,7 +376,7 @@ export default function ProfiloDipendente() {
               value={formData.indirizzo_residenza}
               onChange={(e) => setFormData({ ...formData, indirizzo_residenza: e.target.value })}
               placeholder="Via Roma 123"
-              className="w-full neumorphic-pressed px-4 py-3 rounded-xl text-slate-700 outline-none text-sm" />
+              className="w-full h-12 px-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 outline-none focus:border-blue-500 focus:bg-white text-sm" />
 
             </div>
 
@@ -431,7 +390,7 @@ export default function ProfiloDipendente() {
               value={formData.citta_residenza}
               onChange={(e) => setFormData({ ...formData, citta_residenza: e.target.value })}
               placeholder="Milano"
-              className="w-full neumorphic-pressed px-4 py-3 rounded-xl text-slate-700 outline-none text-sm" />
+              className="w-full h-12 px-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 outline-none focus:border-blue-500 focus:bg-white text-sm" />
 
             </div>
 
@@ -446,7 +405,7 @@ export default function ProfiloDipendente() {
               onChange={(e) => setFormData({ ...formData, iban: e.target.value.toUpperCase() })}
               placeholder="IT60 X054 2811 1010 0000 0123 456"
               maxLength={34}
-              className="w-full neumorphic-pressed px-4 py-3 rounded-xl text-slate-700 outline-none uppercase text-sm" />
+              className="w-full h-12 px-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 outline-none focus:border-blue-500 focus:bg-white uppercase text-sm" />
 
             </div>
 
@@ -458,7 +417,7 @@ export default function ProfiloDipendente() {
               <select
               value={formData.taglia_maglietta}
               onChange={(e) => setFormData({ ...formData, taglia_maglietta: e.target.value })}
-              className="w-full neumorphic-pressed px-4 py-3 rounded-xl text-slate-700 outline-none text-sm">
+              className="w-full h-12 px-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 outline-none focus:border-blue-500 focus:bg-white text-sm">
 
                 <option value="">-- Seleziona --</option>
                 <option value="XS">XS</option>
@@ -478,7 +437,7 @@ export default function ProfiloDipendente() {
               <select
               value={formData.taglia_scarpe}
               onChange={(e) => setFormData({ ...formData, taglia_scarpe: e.target.value ? parseInt(e.target.value) : '' })}
-              className="w-full neumorphic-pressed px-4 py-3 rounded-xl text-slate-700 outline-none text-sm">
+              className="w-full h-12 px-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 outline-none focus:border-blue-500 focus:bg-white text-sm">
 
                 <option value="">-- Seleziona --</option>
                 {Array.from({ length: 12 }, (_, i) => 36 + i).map(n => (
@@ -522,17 +481,17 @@ export default function ProfiloDipendente() {
               </div>
           }
 
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
               <button
               onClick={handleCancel}
-              className="flex-1 nav-button px-6 py-3 rounded-xl text-slate-700 hover:text-slate-900 transition-colors font-medium text-sm">
+              className="flex-1 min-h-[48px] rounded-2xl bg-slate-100 text-slate-700 font-bold">
 
                 Annulla
               </button>
               <button
               onClick={handleSave}
               disabled={updateProfileMutation.isPending}
-              className="flex-1 bg-gradient-to-r from-blue-500 to-blue-600 px-6 py-3 rounded-xl text-white font-medium flex items-center justify-center gap-2 disabled:opacity-50 shadow-lg text-sm">
+              className="flex-1 min-h-[56px] bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl text-white text-lg font-bold flex items-center justify-center gap-2 disabled:opacity-50 shadow-[0_8px_20px_rgba(37,99,235,0.28)] active:scale-[0.98] transition">
 
                 {updateProfileMutation.isPending ?
               <>
@@ -549,71 +508,7 @@ export default function ProfiloDipendente() {
             </div>
           </div> :
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {user?.user_type === 'dipendente' &&
-          <div className="neumorphic-pressed p-3 rounded-xl sm:col-span-2">
-                <p className="text-xs text-slate-500 mb-2">Ruoli</p>
-                <div className="flex flex-wrap gap-2">
-                  {user?.ruoli_dipendente && user.ruoli_dipendente.length > 0 ?
-              user.ruoli_dipendente.map((role, idx) =>
-              <span key={idx} className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-medium">
-                        {role}
-                      </span>
-              ) :
-
-              <span className="text-sm text-slate-600">Nessun ruolo</span>
-              }
-                </div>
-              </div>
-          }
-
-            <div className="neumorphic-pressed p-3 rounded-xl">
-              <p className="text-xs text-slate-500 mb-1">Data di Nascita</p>
-              <p className="text-sm text-slate-700 font-medium">
-                {user?.data_nascita ? new Date(user.data_nascita).toLocaleDateString('it-IT') : '-'}
-              </p>
-            </div>
-
-            <div className="neumorphic-pressed p-3 rounded-xl">
-              <p className="text-xs text-slate-500 mb-1">Città di Nascita</p>
-              <p className="text-sm text-slate-700 font-medium">{user?.citta_nascita || '-'}</p>
-            </div>
-
-            <div className="neumorphic-pressed p-3 rounded-xl">
-              <p className="text-xs text-slate-500 mb-1">Codice Fiscale</p>
-              <p className="text-sm text-slate-700 font-medium uppercase break-all">{user?.codice_fiscale || '-'}</p>
-            </div>
-
-            <div className="neumorphic-pressed p-3 rounded-xl">
-              <p className="text-xs text-slate-500 mb-1">Cellulare</p>
-              <p className="text-sm text-slate-700 font-medium">{user?.phone || '-'}</p>
-            </div>
-
-            <div className="neumorphic-pressed p-3 rounded-xl">
-              <p className="text-xs text-slate-500 mb-1">Indirizzo di Residenza</p>
-              <p className="text-sm text-slate-700 font-medium break-words">{user?.indirizzo_residenza || '-'}</p>
-            </div>
-
-            <div className="neumorphic-pressed p-3 rounded-xl">
-              <p className="text-xs text-slate-500 mb-1">Città di Residenza</p>
-              <p className="text-sm text-slate-700 font-medium">{user?.citta_residenza || '-'}</p>
-            </div>
-
-            <div className="neumorphic-pressed p-3 rounded-xl sm:col-span-2">
-              <p className="text-xs text-slate-500 mb-1">IBAN</p>
-              <p className="text-sm text-slate-700 font-medium uppercase break-all">{user?.iban || '-'}</p>
-            </div>
-
-            <div className="neumorphic-pressed p-3 rounded-xl">
-              <p className="text-xs text-slate-500 mb-1">Taglia Maglietta</p>
-              <p className="text-sm text-slate-700 font-medium">{user?.taglia_maglietta || '-'}</p>
-            </div>
-
-            <div className="neumorphic-pressed p-3 rounded-xl">
-              <p className="text-xs text-slate-500 mb-1">Taglia Scarpe</p>
-              <p className="text-sm text-slate-700 font-medium">{user?.taglia_scarpe || '-'}</p>
-            </div>
-          </div>
+        <ProfiloDatiView user={user} />
         }
       </NeumorphicCard>
 
@@ -640,182 +535,23 @@ export default function ProfiloDipendente() {
             </div>
           </div> :
 
-        <div className="space-y-4">
-          {/* Documento d'Identità */}
-          <div className="neumorphic-pressed p-4 rounded-xl">
-            <div className="flex items-center justify-between mb-3">
-              <h4 className="text-sm font-medium text-slate-700">Documento d'Identità</h4>
-              {user?.documento_identita_url &&
-              <button
-                onClick={() => handleDocumentDelete('documento_identita')}
-                className="nav-button p-2 rounded-lg hover:bg-red-50 transition-colors"
-                title="Elimina">
-
-                  <X className="w-4 h-4 text-red-600" />
-                </button>
-              }
-            </div>
-            
-            {user?.documento_identita_url ?
-            <div className="flex items-center gap-3">
-                <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm text-green-700 font-medium">Caricato</p>
-                  <a
-                  href={user.documento_identita_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs text-blue-600 hover:underline truncate block">
-                    Visualizza
-                  </a>
-                </div>
-              </div> :
-
-            <div>
-                <div
-                  onClick={() => document.getElementById('doc-identita')?.click()}
-                  className="nav-button px-4 py-3 rounded-lg cursor-pointer flex items-center gap-2 hover:shadow-lg transition-all w-full"
-                  style={{ background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                  <Upload className="w-4 h-4 text-blue-600 flex-shrink-0" />
-                  <span className="text-sm text-slate-700 truncate">
-                    {documentFiles.documento_identita ? documentFiles.documento_identita.name : 'Seleziona file'}
-                  </span>
-                </div>
-                <input
-                  type="file"
-                  accept="image/*,application/pdf"
-                  onChange={(e) => { if (e.target.files[0]) handleDocumentChange('documento_identita', e.target.files[0]); }}
-                  style={{ display: 'none' }}
-                  id="doc-identita" />
-                {documentFiles.documento_identita &&
-                  <div
-                    onClick={() => { if (!uploadingDocs) handleDocumentUpload('documento_identita'); }}
-                    className="mt-2 w-full px-4 py-2 rounded-lg text-white text-sm font-medium text-center cursor-pointer"
-                    style={{ background: uploadingDocs ? '#93c5fd' : 'linear-gradient(to right, #3b82f6, #2563eb)', pointerEvents: uploadingDocs ? 'none' : 'auto' }}>
-                    {uploadingDocType === 'documento_identita' ? 'Caricamento...' : 'Carica'}
-                  </div>
-                }
-              </div>
-            }
-          </div>
-
-          {/* Codice Fiscale Documento */}
-          <div className="neumorphic-pressed p-4 rounded-xl">
-            <div className="flex items-center justify-between mb-3">
-              <h4 className="text-sm font-medium text-slate-700">Codice Fiscale</h4>
-              {user?.codice_fiscale_documento_url &&
-              <button
-                onClick={() => handleDocumentDelete('codice_fiscale_documento')}
-                className="nav-button p-2 rounded-lg hover:bg-red-50 transition-colors"
-                title="Elimina">
-
-                  <X className="w-4 h-4 text-red-600" />
-                </button>
-              }
-            </div>
-            
-            {user?.codice_fiscale_documento_url ?
-            <div className="flex items-center gap-3">
-                <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm text-green-700 font-medium">Caricato</p>
-                  <a
-                  href={user.codice_fiscale_documento_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs text-blue-600 hover:underline truncate block">
-                    Visualizza
-                  </a>
-                </div>
-              </div> :
-
-            <div>
-                <div
-                  onClick={() => document.getElementById('doc-cf')?.click()}
-                  className="nav-button px-4 py-3 rounded-lg cursor-pointer flex items-center gap-2 hover:shadow-lg transition-all w-full"
-                  style={{ background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                  <Upload className="w-4 h-4 text-blue-600 flex-shrink-0" />
-                  <span className="text-sm text-slate-700 truncate">
-                    {documentFiles.codice_fiscale_documento ? documentFiles.codice_fiscale_documento.name : 'Seleziona file'}
-                  </span>
-                </div>
-                <input
-                  type="file"
-                  accept="image/*,application/pdf"
-                  onChange={(e) => { if (e.target.files[0]) handleDocumentChange('codice_fiscale_documento', e.target.files[0]); }}
-                  style={{ display: 'none' }}
-                  id="doc-cf" />
-                {documentFiles.codice_fiscale_documento &&
-                  <div
-                    onClick={() => { if (!uploadingDocs) handleDocumentUpload('codice_fiscale_documento'); }}
-                    className="mt-2 w-full px-4 py-2 rounded-lg text-white text-sm font-medium text-center cursor-pointer"
-                    style={{ background: uploadingDocs ? '#93c5fd' : 'linear-gradient(to right, #3b82f6, #2563eb)', pointerEvents: uploadingDocs ? 'none' : 'auto' }}>
-                    {uploadingDocType === 'codice_fiscale_documento' ? 'Caricamento...' : 'Carica'}
-                  </div>
-                }
-              </div>
-            }
-          </div>
-
-          {/* Permesso di Soggiorno - Only if NOT Italian citizen */}
-          {user?.cittadinanza_italiana === false &&
-          <div className="neumorphic-pressed p-4 rounded-xl">
-              <div className="flex items-center justify-between mb-3">
-                <h4 className="text-sm font-medium text-slate-700">Permesso di Soggiorno</h4>
-                {user?.permesso_soggiorno_url &&
-              <button
-                onClick={() => handleDocumentDelete('permesso_soggiorno')}
-                className="nav-button p-2 rounded-lg hover:bg-red-50 transition-colors"
-                title="Elimina">
-
-                    <X className="w-4 h-4 text-red-600" />
-                  </button>
-              }
-              </div>
-              
-              {user?.permesso_soggiorno_url ?
-            <div className="flex items-center gap-3">
-                  <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm text-green-700 font-medium">Caricato</p>
-                    <a
-                      href={user.permesso_soggiorno_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-xs text-blue-600 hover:underline truncate block">
-                      Visualizza
-                    </a>
-                  </div>
-                </div> :
-
-            <div>
-                  <div
-                    onClick={() => document.getElementById('doc-permesso')?.click()}
-                    className="nav-button px-4 py-3 rounded-lg cursor-pointer flex items-center gap-2 hover:shadow-lg transition-all w-full"
-                    style={{ background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                    <Upload className="w-4 h-4 text-blue-600 flex-shrink-0" />
-                    <span className="text-sm text-slate-700 truncate">
-                      {documentFiles.permesso_soggiorno ? documentFiles.permesso_soggiorno.name : 'Seleziona file'}
-                    </span>
-                  </div>
-                  <input
-                    type="file"
-                    accept="image/*,application/pdf"
-                    onChange={(e) => { if (e.target.files[0]) handleDocumentChange('permesso_soggiorno', e.target.files[0]); }}
-                    style={{ display: 'none' }}
-                    id="doc-permesso" />
-                  {documentFiles.permesso_soggiorno &&
-                    <div
-                      onClick={() => { if (!uploadingDocs) handleDocumentUpload('permesso_soggiorno'); }}
-                      className="mt-2 w-full px-4 py-2 rounded-lg text-white text-sm font-medium text-center cursor-pointer"
-                      style={{ background: uploadingDocs ? '#93c5fd' : 'linear-gradient(to right, #3b82f6, #2563eb)', pointerEvents: uploadingDocs ? 'none' : 'auto' }}>
-                      {uploadingDocType === 'permesso_soggiorno' ? 'Caricamento...' : 'Carica'}
-                    </div>
-                  }
-                </div>
-            }
-            </div>
-          }
+        <div className="space-y-3">
+          {[
+            { tipo: 'documento_identita', titolo: "Documento d'Identità" },
+            { tipo: 'codice_fiscale_documento', titolo: 'Codice Fiscale' },
+            ...(user?.cittadinanza_italiana === false ? [{ tipo: 'permesso_soggiorno', titolo: 'Permesso di Soggiorno' }] : [])
+          ].map(({ tipo, titolo }) =>
+          <DocumentoUpload
+            key={tipo}
+            titolo={titolo}
+            url={user?.[`${tipo}_url`]}
+            file={documentFiles[tipo]}
+            uploading={uploadingDocType === tipo}
+            disabled={uploadingDocs}
+            onSelect={(file) => handleDocumentChange(tipo, file)}
+            onUpload={() => handleDocumentUpload(tipo)}
+            onDelete={() => handleDocumentDelete(tipo)} />
+          )}
         </div>
         }
       </NeumorphicCard>
@@ -845,21 +581,13 @@ export default function ProfiloDipendente() {
       </button>
 
       {/* Account Deletion */}
-      <NeumorphicCard className="p-4 lg:p-6 bg-red-50 border-2 border-red-200">
-        <h3 className="text-base lg:text-lg font-bold text-red-800 mb-2 flex items-center gap-2">
-          <Trash2 className="w-5 h-5 text-red-600" />
-          Zona Pericolosa
-        </h3>
-        <p className="text-sm text-red-700 mb-4">
-          L'eliminazione dell'account è permanente e non può essere annullata.
-        </p>
-        <button
-          onClick={() => setShowDeleteModal(true)}
-          className="px-4 py-2 bg-red-600 text-white rounded-xl font-medium text-sm hover:bg-red-700 transition-colors"
-        >
-          Richiedi Eliminazione Account
-        </button>
-      </NeumorphicCard>
+      <button
+        onClick={() => setShowDeleteModal(true)}
+        className="w-full h-12 text-sm font-semibold text-red-600 flex items-center justify-center gap-2"
+      >
+        <Trash2 className="w-4 h-4" />
+        Richiedi eliminazione account
+      </button>
 
       {/* Delete Confirmation Modal */}
       {showDeleteModal && (
@@ -893,7 +621,7 @@ export default function ProfiloDipendente() {
                 value={deleteConfirmText}
                 onChange={(e) => setDeleteConfirmText(e.target.value)}
                 placeholder="ELIMINA IL MIO ACCOUNT"
-                className="w-full neumorphic-pressed px-4 py-3 rounded-xl text-slate-700 outline-none text-sm"
+                className="w-full h-12 px-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 outline-none focus:border-blue-500 focus:bg-white text-sm"
               />
             </div>
 

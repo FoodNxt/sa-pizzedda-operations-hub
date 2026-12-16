@@ -10,8 +10,6 @@ import {
   Download,
   AlertTriangle,
   BookOpen,
-  Mail,
-  CheckSquare,
   DollarSign } from
 'lucide-react';
 import NeumorphicCard from "../components/neumorphic/NeumorphicCard";
@@ -294,36 +292,17 @@ export default function ContrattiDipendente() {
       {/* Contratti Tab */}
       {activeTab === 'contratti' &&
       <>
-          <div className="grid grid-cols-3 gap-2 sm:gap-3">
-            <NeumorphicCard className="p-3 sm:p-4">
-              <div className="text-center">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 mx-auto mb-2 flex items-center justify-center shadow-lg">
-                  <FileText className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-                </div>
-                <h3 className="text-lg sm:text-xl font-bold text-slate-800">{userContracts.length}</h3>
-                <p className="text-[10px] sm:text-xs text-slate-500">Totali</p>
+          <div className="grid grid-cols-3 gap-2">
+            {[
+            { n: userContracts.length, label: 'Totali', color: 'text-slate-900' },
+            { n: toSignContracts.length, label: 'Da firmare', color: 'text-orange-600' },
+            { n: signedContracts.length, label: 'Firmati', color: 'text-green-600' }].
+            map((s) =>
+            <div key={s.label} className="bg-white rounded-2xl border border-slate-200 py-3 text-center">
+                <div className={`text-2xl font-extrabold leading-none tabular-nums ${s.color}`}>{s.n}</div>
+                <div className="text-xs text-slate-500 mt-1.5">{s.label}</div>
               </div>
-            </NeumorphicCard>
-
-            <NeumorphicCard className="p-3 sm:p-4">
-              <div className="text-center">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-red-600 mx-auto mb-2 flex items-center justify-center shadow-lg">
-                  <Edit className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-                </div>
-                <h3 className="text-lg sm:text-xl font-bold text-orange-600">{toSignContracts.length}</h3>
-                <p className="text-[10px] sm:text-xs text-slate-500">Da Firmare</p>
-              </div>
-            </NeumorphicCard>
-
-            <NeumorphicCard className="p-3 sm:p-4">
-              <div className="text-center">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 mx-auto mb-2 flex items-center justify-center shadow-lg">
-                  <CheckCircle className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-                </div>
-                <h3 className="text-lg sm:text-xl font-bold text-green-600">{signedContracts.length}</h3>
-                <p className="text-[10px] sm:text-xs text-slate-500">Firmati</p>
-              </div>
-            </NeumorphicCard>
+            )}
           </div>
 
           {toSignContracts.length > 0 &&
@@ -336,7 +315,7 @@ export default function ContrattiDipendente() {
             {toSignContracts.map((contract) =>
             <NeumorphicCard
               key={contract.id}
-              className="p-4 border-2 border-orange-300 hover:shadow-xl transition-all">
+              className="p-4">
 
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <div className="min-w-0 flex-1">
@@ -413,7 +392,7 @@ export default function ContrattiDipendente() {
                 <div className="flex gap-2">
                   <button
                   onClick={() => setViewingContract(contract)}
-                  className="flex-1 nav-button px-4 py-2.5 rounded-xl text-blue-600 font-medium flex items-center justify-center gap-2 text-sm">
+                  className="flex-1 h-12 rounded-2xl bg-blue-50 text-blue-700 font-bold flex items-center justify-center gap-2 text-sm active:scale-[0.98] transition">
 
                     <Eye className="w-4 h-4" />
                     Visualizza
@@ -431,7 +410,7 @@ export default function ContrattiDipendente() {
                     window.URL.revokeObjectURL(url);
                     a.remove();
                   }}
-                  className="nav-button px-4 py-2.5 rounded-xl text-green-600 font-medium flex items-center justify-center gap-2 text-sm">
+                  className="h-12 px-5 rounded-2xl bg-slate-100 text-slate-700 font-bold flex items-center justify-center gap-2 text-sm active:scale-[0.98] transition">
 
                     <Download className="w-4 h-4" />
                     Scarica
@@ -456,15 +435,11 @@ export default function ContrattiDipendente() {
       {activeTab === 'lettere' &&
       <>
           {/* Sezione Lettere di Richiamo */}
-          <NeumorphicCard className="p-6 bg-gradient-to-br from-orange-50 to-red-50 border-2 border-orange-200">
-            <div className="mb-4">
-              <h2 className="text-2xl font-bold text-orange-800 mb-2 flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center shadow-lg">
-                  <AlertTriangle className="w-6 h-6 text-white" />
-                </div>
-                Lettere di Richiamo
-              </h2>
-              <p className="text-sm text-orange-700 ml-15">Documenti disciplinari che richiedono la tua firma per presa visione</p>
+          {lettereRichiamo.length > 0 &&
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 px-1">
+              <AlertTriangle className="w-4 h-4 text-orange-600" />
+              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">Lettere di richiamo</h2>
             </div>
 
           {/* Lettere di Richiamo Da Firmare */}
@@ -479,7 +454,7 @@ export default function ContrattiDipendente() {
                 {lettereRichiamoDaFirmare.map((lettera) =>
               <NeumorphicCard
                 key={lettera.id}
-                className="p-5 border-3 border-orange-400 shadow-xl hover:shadow-2xl transition-all">
+                className="p-4">
 
                     <div className="flex items-start justify-between gap-3 mb-4">
                       <div className="min-w-0 flex-1">
@@ -490,7 +465,7 @@ export default function ContrattiDipendente() {
                           Inviata: {safeFormatDate(lettera.data_invio)}
                         </p>
                       </div>
-                      <span className="px-4 py-2 bg-orange-500 text-white rounded-full text-sm font-bold whitespace-nowrap shadow-lg">
+                      <span className="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-bold whitespace-nowrap">
                         Urgente
                       </span>
                     </div>
@@ -507,7 +482,7 @@ export default function ContrattiDipendente() {
                     setViewingLetter(lettera);
                     setSignatureName(currentUser?.nome_cognome || currentUser?.full_name || '');
                   }}
-                  className="w-full bg-gradient-to-r from-orange-500 to-red-600 px-5 py-4 rounded-xl text-white font-bold flex items-center justify-center gap-2 shadow-xl text-base hover:shadow-2xl transition-all">
+                  className="w-full bg-gradient-to-br from-blue-500 to-blue-600 h-12 rounded-2xl text-white font-bold flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(37,99,235,0.28)] text-sm active:scale-[0.98] transition">
 
                       <Edit className="w-5 h-5" />
                       Visualizza e Firma Subito
@@ -530,11 +505,11 @@ export default function ContrattiDipendente() {
                 {lettereRichiamoFirmate.map((lettera) =>
               <NeumorphicCard
                 key={lettera.id}
-                className="p-3 opacity-70 hover:opacity-100 transition-all">
+                className="p-4">
 
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0 flex-1">
-                        <h3 className="font-medium text-slate-700 text-xs mb-1">
+                        <h3 className="font-bold text-slate-800 text-sm mb-1">
                           {lettera.template_nome || 'Lettera di Richiamo'}
                         </h3>
                         <p className="text-xs text-slate-400">
@@ -546,7 +521,7 @@ export default function ContrattiDipendente() {
                       setViewingLetter(lettera);
                       setSignatureName(currentUser?.nome_cognome || currentUser?.full_name || '');
                     }}
-                    className="nav-button px-3 py-1.5 rounded-lg text-blue-600 text-xs flex items-center gap-1">
+                    className="h-11 px-4 shrink-0 rounded-xl bg-blue-50 text-blue-700 text-sm font-bold flex items-center gap-1.5">
 
                         <Eye className="w-3 h-3" />
                         Vedi
@@ -558,36 +533,18 @@ export default function ContrattiDipendente() {
             </div>
           }
 
-          {lettereRichiamo.length === 0 &&
-          <div className="text-center py-8">
-              <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-3" />
-              <p className="text-slate-500 font-medium">Nessuna lettera di richiamo</p>
-              <p className="text-xs text-slate-400 mt-1">Sei in regola!</p>
-            </div>
+          </div>
           }
-          </NeumorphicCard>
 
           {/* Divider tra Lettere di Richiamo e Chiusure Procedura */}
-          {(lettereRichiamo.length > 0 || chiusureProcedura.length > 0) &&
-        <div className="my-8 flex items-center gap-3">
-              <div className="flex-1 h-1 bg-gradient-to-r from-orange-200 to-transparent rounded-full"></div>
-              <div className="neumorphic-pressed px-4 py-2 rounded-full">
-                <span className="text-xs font-bold text-slate-500">•••</span>
-              </div>
-              <div className="flex-1 h-1 bg-gradient-to-l from-green-200 to-transparent rounded-full"></div>
-            </div>
-        }
+
 
           {/* Sezione Chiusure Procedura */}
-          <NeumorphicCard className="p-6 bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-200">
-            <div className="mb-4">
-              <h2 className="text-2xl font-bold text-green-800 mb-2 flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shadow-lg">
-                  <CheckSquare className="w-6 h-6 text-white" />
-                </div>
-                Chiusura Procedura
-              </h2>
-              <p className="text-sm text-green-700 ml-15">Documenti positivi che certificano il superamento del periodo disciplinare</p>
+          {chiusureProcedura.length > 0 &&
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 px-1">
+              <CheckCircle className="w-4 h-4 text-green-600" />
+              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">Chiusura procedura</h2>
             </div>
 
           {/* Chiusure Procedura Da Firmare */}
@@ -602,7 +559,7 @@ export default function ContrattiDipendente() {
                 {chiusureProceduraDaFirmare.map((lettera) =>
               <NeumorphicCard
                 key={lettera.id}
-                className="p-5 border-3 border-green-400 shadow-xl hover:shadow-2xl transition-all">
+                className="p-4">
 
                     <div className="flex items-start justify-between gap-3 mb-4">
                       <div className="min-w-0 flex-1">
@@ -613,7 +570,7 @@ export default function ContrattiDipendente() {
                           Inviata: {safeFormatDate(lettera.data_invio)}
                         </p>
                       </div>
-                      <span className="px-4 py-2 bg-green-500 text-white rounded-full text-sm font-bold whitespace-nowrap shadow-lg">
+                      <span className="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-bold whitespace-nowrap">
                         Da Firmare
                       </span>
                     </div>
@@ -630,7 +587,7 @@ export default function ContrattiDipendente() {
                     setViewingLetter(lettera);
                     setSignatureName(currentUser?.nome_cognome || currentUser?.full_name || '');
                   }}
-                  className="w-full bg-gradient-to-r from-green-500 to-emerald-600 px-5 py-4 rounded-xl text-white font-bold flex items-center justify-center gap-2 shadow-xl text-base hover:shadow-2xl transition-all">
+                  className="w-full bg-gradient-to-br from-blue-500 to-blue-600 h-12 rounded-2xl text-white font-bold flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(37,99,235,0.28)] text-sm active:scale-[0.98] transition">
 
                       <Edit className="w-5 h-5" />
                       Visualizza e Firma
@@ -653,11 +610,11 @@ export default function ContrattiDipendente() {
                 {chiusureProceduraFirmate.map((lettera) =>
               <NeumorphicCard
                 key={lettera.id}
-                className="p-3 opacity-70 hover:opacity-100 transition-all">
+                className="p-4">
 
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0 flex-1">
-                        <h3 className="font-medium text-slate-700 text-xs mb-1">
+                        <h3 className="font-bold text-slate-800 text-sm mb-1">
                           Chiusura Procedura
                         </h3>
                         <p className="text-xs text-slate-400">
@@ -669,7 +626,7 @@ export default function ContrattiDipendente() {
                       setViewingLetter(lettera);
                       setSignatureName(currentUser?.nome_cognome || currentUser?.full_name || '');
                     }}
-                    className="nav-button px-3 py-1.5 rounded-lg text-blue-600 text-xs flex items-center gap-1">
+                    className="h-11 px-4 shrink-0 rounded-xl bg-blue-50 text-blue-700 text-sm font-bold flex items-center gap-1.5">
 
                         <Eye className="w-3 h-3" />
                         Vedi
@@ -681,14 +638,8 @@ export default function ContrattiDipendente() {
             </div>
           }
 
-          {chiusureProcedura.length === 0 &&
-          <div className="text-center py-8">
-              <Mail className="w-16 h-16 text-slate-300 mx-auto mb-3" />
-              <p className="text-slate-500 font-medium">Nessuna chiusura procedura</p>
-              <p className="text-xs text-slate-400 mt-1">Nessun documento disponibile</p>
-            </div>
+          </div>
           }
-          </NeumorphicCard>
 
           {/* Empty State Globale */}
           {lettereRichiamo.length === 0 && chiusureProcedura.length === 0 &&
@@ -726,7 +677,7 @@ export default function ContrattiDipendente() {
                 href={busta.mio_pdf_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-gradient-to-r from-green-500 to-emerald-600 px-4 py-2 rounded-xl text-white font-medium flex items-center gap-2 text-sm">
+                className="h-11 px-4 shrink-0 rounded-xl bg-blue-50 text-blue-700 font-bold flex items-center gap-2 text-sm">
 
                       <Download className="w-4 h-4" />
                       Scarica
@@ -752,7 +703,7 @@ export default function ContrattiDipendente() {
                 {regolamentiDaFirmare.map((reg) =>
             <NeumorphicCard
               key={reg.id}
-              className="p-4 border-2 border-orange-300">
+              className="p-4">
 
                     <div className="flex items-start justify-between gap-3 mb-3">
                       <div className="min-w-0 flex-1">
@@ -773,7 +724,7 @@ export default function ContrattiDipendente() {
                   setViewingRegolamento(reg);
                   setSignatureName(currentUser?.nome_cognome || currentUser?.full_name || '');
                 }}
-                className="w-full bg-gradient-to-r from-orange-500 to-red-600 px-4 py-2.5 rounded-xl text-white font-medium flex items-center justify-center gap-2 text-sm">
+                className="w-full bg-gradient-to-br from-blue-500 to-blue-600 h-12 rounded-2xl text-white font-bold flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(37,99,235,0.28)] text-sm active:scale-[0.98] transition">
 
                       <Edit className="w-4 h-4" />
                       Visualizza e Firma
