@@ -309,11 +309,11 @@ export default function ControlloPuliziaStoreManager() {
         <div className="max-w-5xl mx-auto space-y-6">
           <NeumorphicCard className="p-8 text-center">
             <AlertCircle className="w-16 h-16 text-red-600 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold text-[#6b6b6b] mb-2">Accesso Negato</h2>
-            <p className="text-[#9b9b9b] mb-4">
+            <h2 className="text-2xl font-bold text-slate-900 mb-2">Accesso Negato</h2>
+            <p className="text-slate-500 mb-4">
               Questa pagina è riservata ai dipendenti con ruolo <strong>Store Manager</strong>.
             </p>
-            <p className="text-sm text-[#9b9b9b]">
+            <p className="text-sm text-slate-500">
               I tuoi ruoli attuali: <strong>{userRoles.length > 0 ? userRoles.join(', ') : 'Nessun ruolo assegnato'}</strong>
             </p>
           </NeumorphicCard>
@@ -327,11 +327,11 @@ export default function ControlloPuliziaStoreManager() {
         <div className="max-w-5xl mx-auto space-y-6">
           <NeumorphicCard className="p-8 text-center">
             <AlertCircle className="w-16 h-16 text-orange-600 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold text-[#6b6b6b] mb-2">Compilazione Non Disponibile</h2>
-            <p className="text-[#9b9b9b] mb-4">
+            <h2 className="text-2xl font-bold text-slate-900 mb-2">Compilazione Non Disponibile</h2>
+            <p className="text-slate-500 mb-4">
               Il form Pulizia Store Manager può essere compilato solo <strong>entro le 10:30</strong> di ogni giorno.
             </p>
-            <p className="text-sm text-[#9b9b9b]">
+            <p className="text-sm text-slate-500">
               Riprova domani mattina prima delle 10:30.
             </p>
           </NeumorphicCard>
@@ -343,22 +343,22 @@ export default function ControlloPuliziaStoreManager() {
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       <div className="mb-6">
-        <h1 className="text-3xl font-bold text-[#6b6b6b] mb-2">Controllo Pulizia Store Manager 👔</h1>
-        <p className="text-[#9b9b9b]">Compila il form di controllo pulizia</p>
+        <h1 className="text-2xl font-extrabold text-slate-900 leading-tight mb-1">Controllo Pulizia Store Manager</h1>
+        <p className="text-slate-500">Compila il form di controllo pulizia</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Store Selection - Always visible */}
         <NeumorphicCard className="p-6">
-            <h2 className="text-xl font-bold text-[#6b6b6b] mb-4">Informazioni Ispezione</h2>
+            <h2 className="text-xl font-bold text-slate-900 mb-4">Informazioni Ispezione</h2>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="text-sm text-[#9b9b9b] mb-2 block">
+                <label className="text-sm text-slate-500 mb-2 block">
                   Locale <span className="text-red-600">*</span>
                 </label>
                 {storeLockedFromShift ? (
-                  <div className="w-full neumorphic-pressed px-4 py-3 rounded-xl text-[#6b6b6b] bg-gray-50">
+                  <div className="w-full neumorphic-pressed px-4 py-3 rounded-xl text-slate-900 bg-gray-50">
                     {stores.find(s => s.id === selectedStore)?.name || 'Caricamento...'}
                     <span className="text-xs text-slate-500 ml-2">(dal turno)</span>
                   </div>
@@ -379,7 +379,7 @@ export default function ControlloPuliziaStoreManager() {
                           className={`px-4 py-3 rounded-xl font-medium transition-all ${
                             selectedStore === store.id
                               ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg'
-                              : 'neumorphic-flat text-[#6b6b6b] hover:shadow-md'
+                              : 'neumorphic-flat text-slate-900 hover:shadow-md'
                           }`}
                         >
                           {store.name}
@@ -390,10 +390,10 @@ export default function ControlloPuliziaStoreManager() {
               </div>
 
               <div>
-                <label className="text-sm text-[#9b9b9b] mb-2 block">
+                <label className="text-sm text-slate-500 mb-2 block">
                   Ispettore
                 </label>
-                <div className="w-full neumorphic-pressed px-4 py-3 rounded-xl text-[#6b6b6b] bg-gray-50">
+                <div className="w-full neumorphic-pressed px-4 py-3 rounded-xl text-slate-900 bg-gray-50">
                   {currentUser ? (currentUser.nome_cognome || currentUser.full_name || currentUser.email) : 'Caricamento...'}
                 </div>
               </div>
@@ -404,25 +404,25 @@ export default function ControlloPuliziaStoreManager() {
             {!selectedStore ? (
             <NeumorphicCard className="p-12 text-center">
               <AlertCircle className="w-16 h-16 text-blue-500 mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-[#6b6b6b] mb-2">Seleziona un Locale</h3>
-              <p className="text-[#9b9b9b]">Seleziona prima il locale per caricare le domande</p>
+              <h3 className="text-xl font-bold text-slate-900 mb-2">Seleziona un Locale</h3>
+              <p className="text-slate-500">Seleziona prima il locale per caricare le domande</p>
             </NeumorphicCard>
             ) : isLoadingDomande ? (
             <NeumorphicCard className="p-12 text-center">
               <Loader2 className="w-12 h-12 text-[#8b7355] animate-spin mx-auto mb-4" />
-              <p className="text-[#9b9b9b]">Caricamento domande...</p>
+              <p className="text-slate-500">Caricamento domande...</p>
             </NeumorphicCard>
             ) : domande.length === 0 ? (
             <NeumorphicCard className="p-12 text-center">
-              <AlertCircle className="w-16 h-16 text-[#9b9b9b] mx-auto mb-4 opacity-50" />
-              <h3 className="text-xl font-bold text-[#6b6b6b] mb-2">Nessuna domanda disponibile</h3>
-              <p className="text-[#9b9b9b]">Non ci sono domande configurate per questo locale</p>
+              <AlertCircle className="w-16 h-16 text-slate-500 mx-auto mb-4 opacity-50" />
+              <h3 className="text-xl font-bold text-slate-900 mb-2">Nessuna domanda disponibile</h3>
+              <p className="text-slate-500">Non ci sono domande configurate per questo locale</p>
             </NeumorphicCard>
             ) : (
             <NeumorphicCard className="p-6">
               <div className="flex items-center gap-3 mb-6">
                 <ClipboardCheck className="w-6 h-6 text-[#8b7355]" />
-                <h2 className="text-xl font-bold text-[#6b6b6b]">Controlli di Pulizia</h2>
+                <h2 className="text-xl font-bold text-slate-900">Controlli di Pulizia</h2>
               </div>
 
               <div className="space-y-6">
@@ -432,7 +432,7 @@ export default function ControlloPuliziaStoreManager() {
                     <div>
                       <div className="flex items-center gap-2 mb-3">
                         <Camera className="w-5 h-5 text-[#8b7355]" />
-                        <h3 className="font-bold text-[#6b6b6b]">
+                        <h3 className="font-bold text-slate-900">
                           Foto: {domanda.attrezzatura}
                           {domanda.obbligatoria !== false && <span className="text-red-600 ml-1">*</span>}
                         </h3>
@@ -475,8 +475,8 @@ export default function ControlloPuliziaStoreManager() {
                             className="w-full neumorphic-flat p-8 rounded-lg text-center hover:shadow-lg transition-all"
                             disabled={uploading}
                           >
-                            <Upload className="w-8 h-8 text-[#9b9b9b] mx-auto mb-2" />
-                            <p className="text-sm text-[#9b9b9b]">Clicca per caricare foto</p>
+                            <Upload className="w-8 h-8 text-slate-500 mx-auto mb-2" />
+                            <p className="text-sm text-slate-500">Clicca per caricare foto</p>
                           </button>
                           <input
                             id={`photo-${domanda.id}`}
@@ -500,7 +500,7 @@ export default function ControlloPuliziaStoreManager() {
                   ) : (
                     <div>
                       <div className="flex items-start justify-between gap-3 mb-3">
-                        <label className="text-sm font-medium text-[#6b6b6b] flex-1">
+                        <label className="text-sm font-medium text-slate-900 flex-1">
                           {index + 1}. {domanda.domanda_testo}
                           {(domanda.obbligatoria !== false && domanda.richiesto !== false) && <span className="text-red-600 ml-1">*</span>}
                         </label>
@@ -528,7 +528,7 @@ export default function ControlloPuliziaStoreManager() {
                               className="w-5 h-5"
                               disabled={uploading}
                             />
-                            <span className="text-[#6b6b6b] font-medium">{opzione}</span>
+                            <span className="text-slate-900 font-medium">{opzione}</span>
                           </label>
                         ))}
                       </div>
@@ -539,7 +539,7 @@ export default function ControlloPuliziaStoreManager() {
                         <div className="mt-4 pt-4 border-t border-slate-200">
                           <div className="flex items-center gap-2 mb-3">
                             <Camera className="w-5 h-5 text-[#8b7355]" />
-                            <h4 className="font-bold text-[#6b6b6b] text-sm">
+                            <h4 className="font-bold text-slate-900 text-sm">
                               Foto richiesta
                               {domanda.richiedi_foto_multipla === 'sempre' && <span className="text-red-600 ml-1">*</span>}
                             </h4>
@@ -581,8 +581,8 @@ export default function ControlloPuliziaStoreManager() {
                                 className="w-full neumorphic-flat p-6 rounded-lg text-center"
                                 disabled={uploading}
                               >
-                                <Upload className="w-6 h-6 text-[#9b9b9b] mx-auto mb-2" />
-                                <p className="text-sm text-[#9b9b9b]">Carica Foto</p>
+                                <Upload className="w-6 h-6 text-slate-500 mx-auto mb-2" />
+                                <p className="text-sm text-slate-500">Carica Foto</p>
                               </button>
                               <input
                                 id={`photo-${domanda.id}_foto`}
@@ -634,7 +634,7 @@ export default function ControlloPuliziaStoreManager() {
             <button
               type="button"
               onClick={() => navigate(createPageUrl('Pulizie'))}
-              className="neumorphic-flat px-6 py-3 rounded-xl text-[#6b6b6b] hover:text-[#9b9b9b] transition-colors"
+              className="neumorphic-flat px-6 py-3 rounded-xl text-slate-900 hover:text-slate-500 transition-colors"
               disabled={uploading}
             >
               Annulla
@@ -646,7 +646,7 @@ export default function ControlloPuliziaStoreManager() {
               className={`flex-1 neumorphic-flat px-6 py-4 lg:py-3 rounded-xl font-medium transition-all flex items-center justify-center gap-2 text-lg lg:text-base ${
                 canSubmit()
                   ? 'bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-lg hover:shadow-xl'
-                  : 'text-[#9b9b9b] opacity-50 cursor-not-allowed'
+                  : 'text-slate-500 opacity-50 cursor-not-allowed'
               }`}
             >
               {uploading ? (

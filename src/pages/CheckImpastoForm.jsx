@@ -95,7 +95,7 @@ export default function CheckImpastoForm() {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div className="mb-4">
-        <h1 className="text-3xl font-bold text-slate-900">Check Impasto</h1>
+        <h1 className="text-2xl font-extrabold text-slate-900 leading-tight">Check Impasto</h1>
         <p className="text-slate-500 text-sm mt-1">Registra il conteggio palline/barelle presenti</p>
       </div>
 

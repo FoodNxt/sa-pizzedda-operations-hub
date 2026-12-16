@@ -15,6 +15,8 @@ import {
   DollarSign } from
 'lucide-react';
 import NeumorphicCard from "../components/neumorphic/NeumorphicCard";
+import PageHeader from "../components/dipendente/PageHeader";
+import SegmentedTabs from "../components/dipendente/SegmentedTabs";
 import AltriDocumentiDipendente from "../components/documenti/AltriDocumentiDipendente";
 import ComodatoDivisaDipendente from "../components/documenti/ComodatoDivisaDipendente";
 import { isValid } from 'date-fns';
@@ -266,7 +268,7 @@ export default function ContrattiDipendente() {
   const tabs = [
   { id: 'contratti', label: 'Contratti', icon: FileText, count: toSignContracts.length },
   { id: 'lettere', label: 'Lettere', icon: AlertTriangle, count: lettereDaFirmare.length },
-  { id: 'regolamento', label: 'Regolamento', icon: BookOpen, count: regolamentiDaFirmare.length },
+  { id: 'regolamento', label: 'Regole', icon: BookOpen, count: regolamentiDaFirmare.length },
   { id: 'buste_paga', label: 'Buste Paga', icon: FileText, count: 0 },
   { id: 'altri', label: 'Altri', icon: FileText, count: altriDaFirmare.length + comodatiDaFirmare.length }];
 
@@ -284,36 +286,10 @@ export default function ContrattiDipendente() {
 
   return (
     <div className="max-w-2xl mx-auto space-y-4">
-      <div className="mb-4">
-        <h1 className="bg-clip-text text-slate-50 mb-1 text-2xl font-bold lg:text-3xl from-slate-700 to-slate-900">I Miei Documenti
-
-        </h1>
-        <p className="text-slate-50 text-sm">Visualizza e firma i tuoi documenti</p>
-      </div>
+      <PageHeader title="I Miei Documenti" subtitle="Visualizza e firma i tuoi documenti" />
 
       {/* Tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-        {tabs.map((tab) =>
-        <button
-          key={tab.id}
-          onClick={() => setActiveTab(tab.id)}
-          className={`flex items-center gap-2 px-3 py-2 rounded-xl font-medium text-xs whitespace-nowrap transition-all flex-shrink-0 ${
-          activeTab === tab.id ?
-          'neumorphic-pressed bg-blue-50 text-blue-700' :
-          'neumorphic-flat text-slate-600 hover:text-slate-800'}`
-          }>
-
-            <tab.icon className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{tab.label}</span>
-            <span className="sm:hidden">{tab.label.slice(0, 3)}</span>
-            {tab.count > 0 &&
-          <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-red-500 text-white font-bold">
-                {tab.count}
-              </span>
-          }
-          </button>
-        )}
-      </div>
+      <SegmentedTabs tabs={tabs} active={activeTab} onChange={setActiveTab} layoutId="documenti-tab" />
 
       {/* Contratti Tab */}
       {activeTab === 'contratti' &&
@@ -389,7 +365,7 @@ export default function ContrattiDipendente() {
 
                 <button
                 onClick={() => setViewingContract(contract)}
-                className="w-full bg-gradient-to-r from-orange-500 to-red-600 px-4 py-3 rounded-xl text-white font-medium flex items-center justify-center gap-2 shadow-lg text-sm">
+                className="w-full bg-gradient-to-br from-blue-500 to-blue-600 h-12 rounded-2xl text-white font-bold flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(37,99,235,0.28)] text-sm active:scale-[0.98] transition">
 
                   <Edit className="w-4 h-4" />
                   Visualizza e Firma

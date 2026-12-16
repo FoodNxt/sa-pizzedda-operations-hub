@@ -3,6 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Package, CheckCircle, AlertTriangle, X, Camera, Upload, Loader2, Volume2, ChevronDown, ChevronRight } from 'lucide-react';
 import NeumorphicCard from "../components/neumorphic/NeumorphicCard";
+import PageHeader from "../components/dipendente/PageHeader";
 import NeumorphicButton from "../components/neumorphic/NeumorphicButton";
 import { format, parseISO } from 'date-fns';
 import { it } from 'date-fns/locale';
@@ -259,12 +260,9 @@ export default function Ordini() {
 
   return (
     <ProtectedPage pageName="Ordini">
-      <div className="max-w-7xl mx-auto space-y-6">
-        <div className="mb-6 flex items-center justify-between">
-          <div>
-            <h1 className="text-slate-50 mb-2 text-3xl font-bold">📦 Ordini</h1>
-            <p className="text-slate-50">Gestisci gli ordini inviati ai fornitori</p>
-          </div>
+      <div className="max-w-7xl mx-auto space-y-4">
+        <div className="flex items-start justify-between gap-3">
+          <PageHeader title="Ordini" subtitle="Gestisci gli ordini inviati ai fornitori" />
           {!isLoadingUser && currentUser && (currentUser.user_type === 'admin' || currentUser.user_type === 'manager') && (
             <NeumorphicButton 
               onClick={() => setShowCreateMultiStoreOrder(true)}
@@ -277,34 +275,34 @@ export default function Ordini() {
           )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <NeumorphicCard className="p-6 text-center">
-            <div className="neumorphic-flat w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center">
-              <Package className="w-8 h-8 text-blue-600" />
-            </div>
-            <h3 className="text-3xl font-bold text-[#6b6b6b] mb-1">{myOrders.length}</h3>
-            <p className="text-sm text-[#9b9b9b]">Ordini in Attesa</p>
-          </NeumorphicCard>
+        <div className="flex items-center gap-3 p-4 bg-white rounded-3xl border border-slate-200 shadow-[0_8px_24px_rgba(40,50,110,0.08)]">
+          <div className="w-12 h-12 shrink-0 rounded-2xl bg-blue-50 flex items-center justify-center">
+            <Package className="w-6 h-6 text-blue-600" />
+          </div>
+          <div>
+            <div className="text-2xl font-extrabold text-slate-900 leading-none tabular-nums">{myOrders.length}</div>
+            <div className="text-sm text-slate-500 mt-1">Ordini in attesa</div>
+          </div>
         </div>
 
         {myOrders.length === 0 ?
         <NeumorphicCard className="p-12 text-center">
             <Package className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-[#6b6b6b] mb-2">Nessun ordine in attesa</h3>
-            <p className="text-[#9b9b9b]">Non ci sono ordini da gestire per i tuoi locali</p>
+            <h3 className="text-xl font-bold text-slate-900 mb-2">Nessun ordine in attesa</h3>
+            <p className="text-slate-500">Non ci sono ordini da gestire per i tuoi locali</p>
           </NeumorphicCard> :
         ordiniPerStore ? (
         /* Vista dipendente - raggruppata per store */
         <div className="space-y-6">
             {ordiniPerStore.map((storeGroup) =>
           <NeumorphicCard key={storeGroup.store_id} className="p-6">
-                <div className="flex items-center gap-3 mb-4 pb-3 border-b-2 border-blue-200">
+                <div className="flex items-center gap-3 mb-4 pb-3 border-b border-slate-200">
                   <div className="neumorphic-flat w-12 h-12 rounded-xl flex items-center justify-center">
                     <Package className="w-6 h-6 text-blue-600" />
                   </div>
                   <div>
-                    <h2 className="text-2xl font-bold text-[#6b6b6b]">{storeGroup.store_name}</h2>
-                    <p className="text-sm text-[#9b9b9b]">{storeGroup.ordini.length} ordini in attesa</p>
+                    <h2 className="text-lg font-bold text-slate-900">{storeGroup.store_name}</h2>
+                    <p className="text-sm text-slate-500">{storeGroup.ordini.length} ordini in attesa</p>
                   </div>
                 </div>
                 <div className="space-y-3">
@@ -316,8 +314,8 @@ export default function Ordini() {
 
                       <div className="flex items-start justify-between mb-3">
                         <div>
-                          <h3 className="text-2xl font-bold text-blue-600 mb-1">{ordine.fornitore}</h3>
-                          <p className="text-xs text-[#9b9b9b]">
+                          <h3 className="text-lg font-bold text-slate-900 mb-0.5">{ordine.fornitore}</h3>
+                          <p className="text-xs text-slate-500">
                             Inviato: {format(parseISO(ordine.data_invio), 'dd/MM/yyyy HH:mm', { locale: it })}
                           </p>
                         </div>
@@ -331,9 +329,9 @@ export default function Ordini() {
                       }, 0);
                       return (
                         <>
-                                <p className="text-2xl font-bold text-green-600">€{totaleCalcolato.toFixed(2)}</p>
+                                <p className="text-lg font-bold text-green-600">€{totaleCalcolato.toFixed(2)}</p>
                                 <p className="text-xs text-green-700 font-medium">IVA inclusa</p>
-                                <p className="text-xs text-[#9b9b9b] mt-1">{ordine.prodotti.length} prodotti</p>
+                                <p className="text-xs text-slate-500 mt-1">{ordine.prodotti.length} prodotti</p>
                               </>);
 
                     })()}
@@ -364,14 +362,14 @@ export default function Ordini() {
             const ordiniFornitore = myOrders.filter(o => o.fornitore === fornitore);
             return (
               <NeumorphicCard key={fornitore} className="p-6">
-                <div className="flex items-center justify-between mb-4 pb-3 border-b-2 border-blue-200">
+                <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
                   <div className="flex items-center gap-3">
                     <div className="neumorphic-flat w-12 h-12 rounded-xl flex items-center justify-center">
                       <Package className="w-6 h-6 text-blue-600" />
                     </div>
                     <div>
-                      <h2 className="text-2xl font-bold text-[#6b6b6b]">{fornitore}</h2>
-                      <p className="text-sm text-[#9b9b9b]">{ordiniFornitore.length} ordini in attesa</p>
+                      <h2 className="text-lg font-bold text-slate-900">{fornitore}</h2>
+                      <p className="text-sm text-slate-500">{ordiniFornitore.length} ordini in attesa</p>
                     </div>
                   </div>
                   {ordiniFornitore.length > 1 && (
@@ -393,8 +391,8 @@ export default function Ordini() {
                       className="neumorphic-pressed p-4 rounded-xl cursor-pointer hover:shadow-xl transition-all">
                       <div className="flex items-start justify-between mb-2">
                         <div>
-                          <h3 className="font-bold text-[#6b6b6b]">{ordine.store_name}</h3>
-                          <p className="text-xs text-[#9b9b9b]">
+                          <h3 className="font-bold text-slate-900">{ordine.store_name}</h3>
+                          <p className="text-xs text-slate-500">
                             Inviato: {format(parseISO(ordine.data_invio), 'dd/MM/yyyy HH:mm', { locale: it })}
                           </p>
                         </div>
@@ -410,7 +408,7 @@ export default function Ordini() {
                               <>
                                 <p className="text-lg font-bold text-green-600">€{totaleCalcolato.toFixed(2)}</p>
                                 <p className="text-xs text-green-700 font-medium">IVA inclusa</p>
-                                <p className="text-xs text-[#9b9b9b] mt-1">{ordine.prodotti.length} prodotti</p>
+                                <p className="text-xs text-slate-500 mt-1">{ordine.prodotti.length} prodotti</p>
                               </>
                             );
                           })()}
@@ -443,7 +441,7 @@ export default function Ordini() {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
             <NeumorphicCard className="max-w-3xl w-full p-6 max-h-[90vh] overflow-y-auto">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-bold text-[#6b6b6b]">Ordine Consolidato Multi-Store</h2>
+                <h2 className="text-xl font-bold text-slate-900">Ordine Consolidato Multi-Store</h2>
                 <button onClick={() => {
                   setShowCreateMultiStoreOrder(false);
                   setSelectedFornitore(null);
@@ -457,7 +455,7 @@ export default function Ordini() {
               <div className="space-y-6">
                 {/* Step 1: Selezione Fornitore */}
                 <div>
-                  <label className="text-sm font-medium text-[#6b6b6b] mb-2 block font-bold">1. Scegli Fornitore</label>
+                  <label className="text-sm font-medium text-slate-900 mb-2 block font-bold">1. Scegli Fornitore</label>
                   <select
                     value={selectedFornitore || ''}
                     onChange={(e) => {
@@ -465,7 +463,7 @@ export default function Ordini() {
                       setSelectedStoresForConsolidation({});
                       setDestinationStore(null);
                     }}
-                    className="w-full neumorphic-pressed px-3 py-2 rounded-xl text-[#6b6b6b] outline-none"
+                    className="w-full neumorphic-pressed px-3 py-2 rounded-xl text-slate-900 outline-none"
                   >
                     <option value="">-- Seleziona Fornitore --</option>
                     {fornitori.map(f => (
@@ -477,7 +475,7 @@ export default function Ordini() {
                 {/* Step 2: Selezione Negozi */}
                 {selectedFornitore && ordersForSelectedFornitore.length > 0 && (
                   <div>
-                    <label className="text-sm font-medium text-[#6b6b6b] mb-2 block font-bold">2. Seleziona Negozi da Consolidare</label>
+                    <label className="text-sm font-medium text-slate-900 mb-2 block font-bold">2. Seleziona Negozi da Consolidare</label>
                     <div className="space-y-2 max-h-48 overflow-y-auto">
                       {ordersForSelectedFornitore.map(order => (
                         <div key={order.id} className="neumorphic-pressed p-3 rounded-xl flex items-start gap-3">
@@ -491,8 +489,8 @@ export default function Ordini() {
                             className="w-5 h-5 mt-0.5"
                           />
                           <div className="flex-1">
-                            <p className="font-medium text-[#6b6b6b]">{order.store_name}</p>
-                            <p className="text-xs text-[#9b9b9b]">{order.prodotti.length} prodotti • {format(parseISO(order.data_invio), 'dd/MM', { locale: it })}</p>
+                            <p className="font-medium text-slate-900">{order.store_name}</p>
+                            <p className="text-xs text-slate-500">{order.prodotti.length} prodotti • {format(parseISO(order.data_invio), 'dd/MM', { locale: it })}</p>
                           </div>
                         </div>
                       ))}
@@ -503,11 +501,11 @@ export default function Ordini() {
                 {/* Step 3: Riepilogo Prodotti Consolidati */}
                 {consolidatedProducts.length > 0 && (
                   <div>
-                    <label className="text-sm font-medium text-[#6b6b6b] mb-2 block font-bold">3. Prodotti Consolidati ({consolidatedProducts.length})</label>
+                    <label className="text-sm font-medium text-slate-900 mb-2 block font-bold">3. Prodotti Consolidati ({consolidatedProducts.length})</label>
                     <div className="bg-blue-50 rounded-xl p-4 space-y-2 max-h-48 overflow-y-auto">
                       {consolidatedProducts.map(prod => (
                         <div key={prod.prodotto_id} className="flex items-center justify-between text-sm">
-                          <span className="text-[#6b6b6b] font-medium">{prod.nome_prodotto}</span>
+                          <span className="text-slate-900 font-medium">{prod.nome_prodotto}</span>
                           <span className="text-blue-600 font-bold">{prod.quantita_ordinata} {prod.unita_misura}</span>
                         </div>
                       ))}
@@ -518,11 +516,11 @@ export default function Ordini() {
                 {/* Step 4: Selezione Negozio Destinazione */}
                 {consolidatedProducts.length > 0 && (
                   <div>
-                    <label className="text-sm font-medium text-[#6b6b6b] mb-2 block font-bold">4. Negozio Destinazione</label>
+                    <label className="text-sm font-medium text-slate-900 mb-2 block font-bold">4. Negozio Destinazione</label>
                     <select
                       value={destinationStore || ''}
                       onChange={(e) => setDestinationStore(e.target.value || null)}
-                      className="w-full neumorphic-pressed px-3 py-2 rounded-xl text-[#6b6b6b] outline-none"
+                      className="w-full neumorphic-pressed px-3 py-2 rounded-xl text-slate-900 outline-none"
                     >
                       <option value="">-- Scegli dove consegnare --</option>
                       {stores.map(s => (
@@ -561,8 +559,8 @@ export default function Ordini() {
             <NeumorphicCard className="max-w-3xl w-full p-6 max-h-[90vh] overflow-y-auto">
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h2 className="text-xl font-bold text-[#6b6b6b]">Conferma Ricezione</h2>
-                  <p className="text-sm text-[#9b9b9b]">{selectedOrder.store_name} - {selectedOrder.fornitore}</p>
+                  <h2 className="text-xl font-bold text-slate-900">Conferma Ricezione</h2>
+                  <p className="text-sm text-slate-500">{selectedOrder.store_name} - {selectedOrder.fornitore}</p>
                 </div>
                 <button onClick={() => setSelectedOrder(null)} className="nav-button p-2 rounded-lg">
                   <X className="w-5 h-5" />
@@ -583,7 +581,7 @@ export default function Ordini() {
 
               {/* DDT Photo Upload */}
               <div className="mb-6">
-                <label className="text-sm font-medium text-[#6b6b6b] mb-2 block flex items-center gap-2">
+                <label className="text-sm font-medium text-slate-900 mb-2 block flex items-center gap-2">
                   <Camera className="w-4 h-4" />
                   Foto DDT (opzionale)
                 </label>
@@ -644,7 +642,7 @@ export default function Ordini() {
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex-1">
                           <div className="flex items-center gap-2">
-                            <p className="font-bold text-[#6b6b6b]">{prod.nome_prodotto}</p>
+                            <p className="font-bold text-slate-900">{prod.nome_prodotto}</p>
                             <button
                             type="button"
                             onClick={() => speakProductName(prod.nome_prodotto)}
@@ -655,7 +653,7 @@ export default function Ordini() {
                               <Volume2 className={`w-4 h-4 ${playingAudio === prod.nome_prodotto ? 'text-blue-600 animate-pulse' : 'text-slate-600'}`} />
                             </button>
                           </div>
-                          <p className="text-sm text-[#9b9b9b]">
+                          <p className="text-sm text-slate-500">
                             Ordinato: {prod.quantita_ordinata} {prod.unita_misura}
                           </p>
                         </div>
@@ -667,7 +665,7 @@ export default function Ordini() {
                       </div>
                       
                       <div className="mb-3">
-                        <label className="text-xs text-[#9b9b9b] mb-1 block">Quantità Ricevuta</label>
+                        <label className="text-xs text-slate-500 mb-1 block">Quantità Ricevuta</label>
                         <input
                         type="number"
                         step="0.1"
@@ -676,7 +674,7 @@ export default function Ordini() {
                           ...receivedQuantities,
                           [prod.prodotto_id]: parseFloat(e.target.value) || 0
                         })}
-                        className={`w-full neumorphic-pressed px-3 py-2 rounded-lg text-[#6b6b6b] outline-none ${
+                        className={`w-full neumorphic-pressed px-3 py-2 rounded-lg text-slate-900 outline-none ${
                         !isMatch ? 'border-2 border-orange-300' : ''}`
                         } />
 

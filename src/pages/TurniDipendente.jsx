@@ -5,6 +5,7 @@ import NeumorphicCard from "../components/neumorphic/NeumorphicCard";
 import NeumorphicButton from "../components/neumorphic/NeumorphicButton";
 import ProtectedPage from "../components/ProtectedPage";
 import TurniViewTabs from "../components/dipendente/TurniViewTabs";
+import PageHeader from "../components/dipendente/PageHeader";
 import ProssimoTurnoCard from "../components/dipendente/ProssimoTurnoCard";
 import ScambioModal from "../components/dipendente/ScambioModal";
 import {
@@ -1311,12 +1312,7 @@ export default function TurniDipendente() {
       <div className="max-w-4xl mx-auto space-y-4">
         {/* Header */}
         <div className="space-y-3">
-          <div>
-            <h1 className="bg-clip-text text-slate-50 text-3xl font-bold from-slate-700 to-slate-900">I Miei Turni
-
-            </h1>
-            <p className="text-slate-50 mt-1">Timbra e gestisci i tuoi turni</p>
-          </div>
+          <PageHeader title="I Miei Turni" subtitle="Timbra e gestisci i tuoi turni" />
           <TurniViewTabs activeView={activeView} setActiveView={setActiveView} readOnly={isPreContractReadOnly} />
         </div>
 

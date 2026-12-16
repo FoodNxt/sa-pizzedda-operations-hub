@@ -391,8 +391,8 @@ export default function Segnalazioni() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="mb-2 text-3xl font-bold" style={{ color: '#000000' }}>Segnalazioni</h1>
-          <p style={{ color: '#000000' }}>{isAdmin ? 'Gestisci le segnalazioni dei dipendenti' : 'Segnala problemi e anomalie negli store'}</p>
+          <h1 className="text-2xl font-extrabold text-slate-900 leading-tight">Segnalazioni</h1>
+          <p className="text-sm text-slate-500 mt-0.5">{isAdmin ? 'Gestisci le segnalazioni dei dipendenti' : 'Segnala problemi e anomalie negli store'}</p>
         </div>
         <NeumorphicButton
             onClick={() => setShowForm(true)}
@@ -414,7 +414,7 @@ export default function Segnalazioni() {
               segnalazioni.filter((s) => s.dipendente_id === user?.id)).
               filter((s) => s.stato === 'aperta').length}
           </p>
-          <p className="text-sm text-[#9b9b9b]">Aperte</p>
+          <p className="text-sm text-slate-500">Aperte</p>
         </NeumorphicCard>
         <NeumorphicCard className="p-6 text-center">
           <Clock className="w-8 h-8 text-yellow-600 mx-auto mb-2" />
@@ -424,7 +424,7 @@ export default function Segnalazioni() {
               segnalazioni.filter((s) => s.dipendente_id === user?.id)).
               filter((s) => s.stato === 'in_gestione').length}
           </p>
-          <p className="text-sm text-[#9b9b9b]">In Gestione</p>
+          <p className="text-sm text-slate-500">In Gestione</p>
         </NeumorphicCard>
         <NeumorphicCard className="p-6 text-center">
           <XCircle className="w-8 h-8 text-purple-600 mx-auto mb-2" />
@@ -434,7 +434,7 @@ export default function Segnalazioni() {
               segnalazioni.filter((s) => s.dipendente_id === user?.id)).
               filter((s) => s.stato === 'on_hold').length}
           </p>
-          <p className="text-sm text-[#9b9b9b]">On Hold</p>
+          <p className="text-sm text-slate-500">On Hold</p>
         </NeumorphicCard>
         <NeumorphicCard className="p-6 text-center">
           <CheckCircle className="w-8 h-8 text-green-600 mx-auto mb-2" />
@@ -444,7 +444,7 @@ export default function Segnalazioni() {
               segnalazioni.filter((s) => s.dipendente_id === user?.id)).
               filter((s) => s.stato === 'risolta').length}
           </p>
-          <p className="text-sm text-[#9b9b9b]">Risolte</p>
+          <p className="text-sm text-slate-500">Risolte</p>
         </NeumorphicCard>
       </div>
 
@@ -454,22 +454,22 @@ export default function Segnalazioni() {
           <div className="min-h-full flex items-center justify-center p-4">
             <NeumorphicCard className="p-4 sm:p-6 max-w-2xl w-full my-8" onClick={(e) => e.stopPropagation()}>
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold text-[#6b6b6b]">Nuova Segnalazione</h2>
-                <button onClick={resetForm} className="text-[#9b9b9b] hover:text-[#6b6b6b]">
+                <h2 className="text-2xl font-bold text-slate-900">Nuova Segnalazione</h2>
+                <button onClick={resetForm} className="text-slate-500 hover:text-slate-900">
                   <X className="w-6 h-6" />
                 </button>
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="text-sm font-medium text-[#6b6b6b] mb-2 block">
+                  <label className="text-sm font-medium text-slate-900 mb-2 block">
                     Store <span className="text-red-600">*</span>
                   </label>
                   <select
                     required
                     value={formData.store_id}
                     onChange={(e) => setFormData({ ...formData, store_id: e.target.value })}
-                    className="w-full neumorphic-pressed px-4 py-3 rounded-xl text-[#6b6b6b] outline-none">
+                    className="w-full neumorphic-pressed px-4 py-3 rounded-xl text-slate-900 outline-none">
 
                     <option value="">Seleziona uno store...</option>
                     {stores.map((store) =>
@@ -479,7 +479,7 @@ export default function Segnalazioni() {
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium text-[#6b6b6b] mb-2 block">
+                  <label className="text-sm font-medium text-slate-900 mb-2 block">
                     Foto (opzionale - puoi aggiungerne più di una)
                   </label>
                   
@@ -514,10 +514,10 @@ export default function Segnalazioni() {
                   <label className="neumorphic-pressed flex flex-col items-center justify-center h-24 rounded-xl cursor-pointer hover:bg-slate-50 transition-colors">
                     <>
                       <Upload className="w-8 h-8 text-[#8b7355] mb-1" />
-                      <span className="text-[#6b6b6b] font-medium text-sm">
+                      <span className="text-slate-900 font-medium text-sm">
                         {photos.length === 0 ? 'Aggiungi foto' : 'Aggiungi altre foto'}
                       </span>
-                      <span className="text-xs text-[#9b9b9b]">Galleria o fotocamera</span>
+                      <span className="text-xs text-slate-500">Galleria o fotocamera</span>
                     </>
                     <input
                       type="file"
@@ -529,14 +529,14 @@ export default function Segnalazioni() {
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium text-[#6b6b6b] mb-2 block">
+                  <label className="text-sm font-medium text-slate-900 mb-2 block">
                     Descrizione Problema <span className="text-red-600">*</span>
                   </label>
                   <textarea
                     required
                     value={formData.descrizione}
                     onChange={(e) => setFormData({ ...formData, descrizione: e.target.value })}
-                    className="w-full neumorphic-pressed px-4 py-3 rounded-xl text-[#6b6b6b] outline-none h-32 resize-none"
+                    className="w-full neumorphic-pressed px-4 py-3 rounded-xl text-slate-900 outline-none h-32 resize-none"
                     placeholder="Descrivi il problema riscontrato..." />
 
                 </div>
@@ -602,7 +602,7 @@ export default function Segnalazioni() {
 
       {/* Segnalazioni List */}
       <NeumorphicCard className="p-6">
-        <h2 className="text-xl font-bold text-[#6b6b6b] mb-6">
+        <h2 className="text-xl font-bold text-slate-900 mb-6">
           {activeTab === 'aperte' ? 'Segnalazioni Aperte / In Gestione' :
             activeTab === 'on_hold' ? 'Segnalazioni On Hold' :
             'Segnalazioni Risolte'}
@@ -610,8 +610,8 @@ export default function Segnalazioni() {
         
         {Object.keys(groupedSegnalazioni).length === 0 ?
           <div className="text-center py-12">
-            <AlertTriangle className="w-16 h-16 text-[#9b9b9b] opacity-50 mx-auto mb-4" />
-            <p className="text-[#9b9b9b]">
+            <AlertTriangle className="w-16 h-16 text-slate-500 opacity-50 mx-auto mb-4" />
+            <p className="text-slate-500">
               Nessuna segnalazione {activeTab === 'aperte' ? 'aperta' : activeTab === 'on_hold' ? 'on hold' : 'risolta'}
             </p>
           </div> :
@@ -630,13 +630,13 @@ export default function Segnalazioni() {
 
                     <div className="flex items-center gap-3">
                       <MapPin className="w-5 h-5 text-[#8b7355]" />
-                      <h3 className="text-lg font-bold text-[#6b6b6b]">{storeName}</h3>
-                      <span className="text-sm text-[#9b9b9b]">({segnalazioniStore.length})</span>
+                      <h3 className="text-lg font-bold text-slate-900">{storeName}</h3>
+                      <span className="text-sm text-slate-500">({segnalazioniStore.length})</span>
                     </div>
                     {isExpanded ?
-                    <ChevronDown className="w-5 h-5 text-[#9b9b9b]" /> :
+                    <ChevronDown className="w-5 h-5 text-slate-500" /> :
 
-                    <ChevronRight className="w-5 h-5 text-[#9b9b9b]" />
+                    <ChevronRight className="w-5 h-5 text-slate-500" />
                     }
                   </button>
 
@@ -664,19 +664,19 @@ export default function Segnalazioni() {
                     <div className="flex items-start justify-between mb-3">
                       <div>
                         <div className="flex items-center gap-2 mb-1">
-                          <h3 className="font-bold text-[#6b6b6b]">{segnalazione.store_name}</h3>
+                          <h3 className="font-bold text-slate-900">{segnalazione.store_name}</h3>
                           <span className={`px-3 py-1 rounded-full text-xs font-medium border-2 flex items-center gap-1 ${getStatoColor(segnalazione.stato)}`}>
                             {getStatoIcon(segnalazione.stato)}
                             {segnalazione.stato.replace('_', ' ').toUpperCase()}
                           </span>
                         </div>
-                        <p className="text-sm text-[#9b9b9b]">
+                        <p className="text-sm text-slate-500">
                           Segnalato da: {segnalazione.dipendente_nome} • {format(new Date(segnalazione.data_segnalazione), 'dd MMM yyyy HH:mm', { locale: it })}
                         </p>
                       </div>
                     </div>
 
-                    <p className="text-[#6b6b6b] mb-3">{segnalazione.descrizione}</p>
+                    <p className="text-slate-900 mb-3">{segnalazione.descrizione}</p>
 
                     {segnalazione.responsabile_nome &&
                           <div className="neumorphic-pressed p-3 rounded-lg bg-blue-50 mb-3">
@@ -695,7 +695,7 @@ export default function Segnalazioni() {
                             <div className="flex items-start gap-2">
                               <MessageSquare className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
                               <div className="flex-1">
-                                <p className="text-sm text-[#6b6b6b]">{commento.testo}</p>
+                                <p className="text-sm text-slate-900">{commento.testo}</p>
                                 <p className="text-xs text-blue-600 mt-1">
                                   {commento.autore} • {format(new Date(commento.data), 'dd MMM yyyy HH:mm', { locale: it })}
                                 </p>
@@ -864,24 +864,24 @@ export default function Segnalazioni() {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <NeumorphicCard className="p-6 max-w-lg w-full">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold text-[#6b6b6b]">Aggiungi Commento</h2>
-              <button onClick={() => {setShowCommentModal(false);setSelectedSegnalazione(null);setCommentText('');}} className="text-[#9b9b9b]">
+              <h2 className="text-xl font-bold text-slate-900">Aggiungi Commento</h2>
+              <button onClick={() => {setShowCommentModal(false);setSelectedSegnalazione(null);setCommentText('');}} className="text-slate-500">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="mb-4 p-3 bg-slate-50 rounded-xl">
-              <p className="text-sm text-[#6b6b6b]">
+              <p className="text-sm text-slate-900">
                 <strong>{selectedSegnalazione.store_name}</strong>
               </p>
-              <p className="text-xs text-[#9b9b9b] mt-1">{selectedSegnalazione.descrizione}</p>
+              <p className="text-xs text-slate-500 mt-1">{selectedSegnalazione.descrizione}</p>
             </div>
 
             <textarea
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
               placeholder="Scrivi un commento..."
-              className="w-full neumorphic-pressed px-4 py-3 rounded-xl text-[#6b6b6b] outline-none h-32 resize-none mb-4" />
+              className="w-full neumorphic-pressed px-4 py-3 rounded-xl text-slate-900 outline-none h-32 resize-none mb-4" />
 
 
             <div className="flex gap-3">
@@ -911,7 +911,7 @@ export default function Segnalazioni() {
           <div className="max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             <NeumorphicCard className="p-6">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-bold text-[#6b6b6b]">Lettera di Richiamo</h2>
+                <h2 className="text-xl font-bold text-slate-900">Lettera di Richiamo</h2>
                 <button
                   onClick={() => {
                     setShowLetteraModal(false);
@@ -920,7 +920,7 @@ export default function Segnalazioni() {
                     setTestoLettera('');
                     setSelectedTemplate('');
                   }}
-                  className="text-[#9b9b9b]">
+                  className="text-slate-500">
 
                   <X className="w-5 h-5" />
                 </button>
@@ -961,7 +961,7 @@ export default function Segnalazioni() {
 
               {/* Selezione Dipendente */}
               <div className="mb-4">
-                <label className="text-sm font-medium text-[#6b6b6b] mb-2 block">
+                <label className="text-sm font-medium text-slate-900 mb-2 block">
                   Dipendente Destinatario *
                 </label>
                 <select
@@ -981,7 +981,7 @@ export default function Segnalazioni() {
               {/* Selezione Template */}
               {selectedDipendenteLettera && !testoLettera &&
               <div className="mb-4">
-                  <label className="text-sm font-medium text-[#6b6b6b] mb-2 block">
+                  <label className="text-sm font-medium text-slate-900 mb-2 block">
                     Template Lettera *
                   </label>
                   <select
@@ -1013,7 +1013,7 @@ export default function Segnalazioni() {
               {testoLettera &&
               <>
                   <div className="mb-4">
-                    <label className="text-sm font-medium text-[#6b6b6b] mb-2 block">Testo Lettera</label>
+                    <label className="text-sm font-medium text-slate-900 mb-2 block">Testo Lettera</label>
                     <textarea
                     value={testoLettera}
                     onChange={(e) => setTestoLettera(e.target.value)}

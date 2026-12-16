@@ -20,6 +20,7 @@ import {
   LogOut } from
 'lucide-react';
 import NeumorphicCard from "../components/neumorphic/NeumorphicCard";
+import PageHeader from "../components/dipendente/PageHeader";
 
 export default function ProfiloDipendente() {
   const [editing, setEditing] = useState(false);
@@ -252,10 +253,7 @@ export default function ProfiloDipendente() {
       }
 
       {/* Header */}
-      <div className="mb-4">
-        <h1 className="text-2xl lg:text-3xl font-bold mb-1">Il Mio Profilo</h1>
-        <p className="text-slate-500 text-sm">Gestisci le tue informazioni</p>
-      </div>
+      <PageHeader title="Il Mio Profilo" subtitle="Gestisci le tue informazioni" />
 
       {/* Success Message */}
       {success &&

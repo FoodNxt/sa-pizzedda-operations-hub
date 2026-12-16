@@ -211,14 +211,14 @@ export default function FormCantina() {
     return (
       <div className="max-w-5xl mx-auto space-y-6">
         <div className="mb-6">
-          <h1 className="text-3xl font-bold text-[#6b6b6b] mb-2">Form Cantina</h1>
-          <p className="text-[#9b9b9b]">Compila il questionario per registrare le giacenze in cantina</p>
+          <h1 className="text-2xl font-extrabold text-slate-900 leading-tight mb-1">Form Cantina</h1>
+          <p className="text-slate-500">Compila il questionario per registrare le giacenze in cantina</p>
         </div>
 
         <NeumorphicCard className="p-12 text-center border-2 border-yellow-300">
           <AlertTriangle className="w-16 h-16 text-yellow-600 mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-[#6b6b6b] mb-2">Nessun Prodotto in Cantina</h2>
-          <p className="text-[#9b9b9b] mb-4">
+          <h2 className="text-xl font-bold text-slate-900 mb-2">Nessun Prodotto in Cantina</h2>
+          <p className="text-slate-500 mb-4">
             Prima di compilare l'inventario cantina, devi configurare i prodotti nella sezione "Quantità Minime" e selezionare "Cantina" come posizione
           </p>
         </NeumorphicCard>
@@ -229,7 +229,7 @@ export default function FormCantina() {
   return (
     <div className="max-w-5xl mx-auto space-y-4">
       <div className="mb-4">
-        <h1 className="text-2xl lg:text-3xl font-bold bg-gradient-to-r from-slate-700 to-slate-900 bg-clip-text text-transparent mb-1">
+        <h1 className="text-2xl font-extrabold text-slate-900 leading-tight mb-1">
           Form Cantina
         </h1>
         <p className="text-sm text-slate-500">Compila il questionario per registrare le giacenze in cantina</p>

@@ -131,7 +131,7 @@ export default function FormSpostamenti() {
     <ProtectedPage pageName="FormSpostamenti">
       <div className="max-w-2xl mx-auto space-y-6">
         <div>
-          <h1 className="text-2xl lg:text-3xl font-bold bg-gradient-to-r from-slate-700 to-slate-900 bg-clip-text text-transparent mb-1">
+          <h1 className="text-2xl font-extrabold text-slate-900 leading-tight mb-1">
             Spostamenti tra Negozi
           </h1>
           <p className="text-sm text-slate-500">Registra i trasferimenti di prodotti tra locali</p>

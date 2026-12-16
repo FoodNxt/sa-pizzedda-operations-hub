@@ -154,7 +154,7 @@ export default function FormPrelievi() {
         <div className="mb-6">
           <div className="flex items-center gap-3 mb-3">
             <MinusCircle className="w-10 h-10 text-red-600" />
-            <h1 className="text-2xl lg:text-3xl font-bold bg-gradient-to-r from-slate-700 to-slate-900 bg-clip-text text-transparent">
+            <h1 className="text-2xl font-extrabold text-slate-900 leading-tight">
               Form Prelievi
             </h1>
           </div>

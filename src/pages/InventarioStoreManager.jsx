@@ -131,7 +131,7 @@ export default function InventarioStoreManager() {
   return (
     <div className="max-w-7xl mx-auto space-y-6">
       <div className="mb-6">
-        <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-700 to-slate-900 bg-clip-text text-transparent mb-1">
+        <h1 className="text-2xl font-extrabold text-slate-900 leading-tight mb-1">
           Inventario Store Manager
         </h1>
         <p className="text-sm text-slate-500">Inventario preciso - Negozio e Cantina</p>
