@@ -877,7 +877,7 @@ export default function Layout({ children, currentPageName }) {
           const { allowedPages } = await getAllowedPagesForDipendente(user, pageAccessConfig);
           const allowedFullPaths = allowedPages.map(p => createPageUrl(p));
           if (!allowedFullPaths.includes(location.pathname)) {
-            navigate(allowedFullPaths[0] || createPageUrl("ProfiloDipendente"), { replace: true });
+            navigate(createPageUrl("TurniDipendente"), { replace: true });
           }
         }
 

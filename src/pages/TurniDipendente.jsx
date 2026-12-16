@@ -4,8 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import NeumorphicCard from "../components/neumorphic/NeumorphicCard";
 import NeumorphicButton from "../components/neumorphic/NeumorphicButton";
 import ProtectedPage from "../components/ProtectedPage";
-import TurniLiberiView from "../components/dipendente/TurniLiberiView";
-import DisponibilitaView from "../components/dipendente/DisponibilitaView";
+import TurniViewTabs from "../components/dipendente/TurniViewTabs";
 import ScambioModal from "../components/dipendente/ScambioModal";
 import {
   Calendar, Clock, MapPin, CheckCircle, AlertCircle,
@@ -17,8 +16,6 @@ import {
 import moment from "moment";
 import "moment/locale/it";
 import { isFormSubmittedForTurno } from "../lib/formCompletionCheck";
-import EmployeeAOVCard from "../components/dipendente/EmployeeAOVCard";
-import ScambiTurnoView from "../components/dipendente/ScambiTurnoView";
 import { FerieView, MalattiaView } from "../components/dipendente/FerieMalattiaView";
 import PreContractBanner, { usePreContractReadOnly } from "../components/dipendente/PreContractBanner";
 import TurniWeeklyView from "../components/dipendente/TurniWeeklyView";
@@ -1312,57 +1309,18 @@ export default function TurniDipendente() {
     <ProtectedPage pageName="TurniDipendente">
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-4">
           <div>
             <h1 className="bg-clip-text text-slate-50 text-3xl font-bold from-slate-700 to-slate-900">I Miei Turni
 
             </h1>
             <p className="text-slate-50 mt-1">Timbra e gestisci i tuoi turni</p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <NeumorphicButton
-              onClick={() => setActiveView('prossimo')}
-              variant={activeView === 'prossimo' ? 'primary' : 'default'}
-              className="flex items-center gap-2">
-
-              <Timer className="w-4 h-4" />
-              Prossimo
-            </NeumorphicButton>
-            <NeumorphicButton
-              onClick={() => setActiveView('tutti')}
-              variant={activeView === 'tutti' ? 'primary' : 'default'}
-              className="flex items-center gap-2">
-
-              <Calendar className="w-4 h-4" />
-              Tutti
-            </NeumorphicButton>
-            {!isPreContractReadOnly && <>
-              <NeumorphicButton onClick={() => setActiveView('liberi')} variant={activeView === 'liberi' ? 'primary' : 'default'} className="flex items-center gap-2">
-                <Users className="w-4 h-4" /> Liberi
-                {turniLiberi.length > 0 && <span className="bg-green-500 text-white text-xs px-1.5 py-0.5 rounded-full">{turniLiberi.length}</span>}
-              </NeumorphicButton>
-              <NeumorphicButton onClick={() => setActiveView('ferie')} variant={activeView === 'ferie' ? 'primary' : 'default'} className="flex items-center gap-2">
-                <Palmtree className="w-4 h-4" /> Ferie
-              </NeumorphicButton>
-              <NeumorphicButton onClick={() => setActiveView('malattia')} variant={activeView === 'malattia' ? 'primary' : 'default'} className="flex items-center gap-2">
-                <Thermometer className="w-4 h-4" /> Malattia
-              </NeumorphicButton>
-              <NeumorphicButton onClick={() => setActiveView('scambi')} variant={activeView === 'scambi' ? 'primary' : 'default'} className="flex items-center gap-2">
-                <ArrowRightLeft className="w-4 h-4" /> Scambi
-                {(scambiPerMe.length > 0 || scambiDaMePending.length > 0) && <span className="bg-purple-500 text-white text-xs px-1.5 py-0.5 rounded-full">{scambiPerMe.length + scambiDaMePending.length}</span>}
-              </NeumorphicButton>
-              <NeumorphicButton onClick={() => setActiveView('disponibilita')} variant={activeView === 'disponibilita' ? 'primary' : 'default'} className="flex items-center gap-2">
-                <CalendarClock className="w-4 h-4" /> Disponibilità
-              </NeumorphicButton>
-            </>}
-          </div>
+          <TurniViewTabs activeView={activeView} setActiveView={setActiveView} readOnly={isPreContractReadOnly} />
         </div>
 
         {/* Pre-contract read-only banner */}
         {isPreContractReadOnly && <PreContractBanner currentUser={currentUser} />}
-
-        {/* AOV Card per Cassieri */}
-        {activeView === 'prossimo' && !isPreContractReadOnly && <EmployeeAOVCard user={currentUser} stores={storesData} />}
 
         {/* Messaggio */}
         {timbraturaMessage &&
@@ -1706,16 +1664,6 @@ export default function TurniDipendente() {
 
         {activeView === 'ferie' && <FerieView ferieForm={ferieForm} setFerieForm={setFerieForm} richiestaFerieMutation={richiestaFerieMutation} turniFuturi={turniFuturi} mieFerie={mieFerie} getStatoColor={getStatoColor} getStatoLabel={getStatoLabel} />}
         {activeView === 'malattia' && <MalattiaView malattiaForm={malattiaForm} setMalattiaForm={setMalattiaForm} richiestaMalattiaMutation={richiestaMalattiaMutation} turniFuturi={turniFuturi} currentUser={currentUser} mieMalattie={mieMalattie} handleUploadCertificato={handleUploadCertificato} uploadingCertificato={uploadingCertificato} uploadCertificatoMutation={uploadCertificatoMutation} uploadingCertificatoForId={uploadingCertificatoForId} setUploadingCertificatoForId={setUploadingCertificatoForId} getStatoColor={getStatoColor} getStatoLabel={getStatoLabel} />}
-
-
-        {/* VISTA: SCAMBI */}
-        {activeView === 'scambi' && (
-          <ScambiTurnoView scambiDaMePending={scambiDaMePending} scambiPerMe={scambiPerMe} turniFuturi={turniFuturi} currentUser={currentUser} getStoreName={getStoreName} cancellaScambioMutation={cancellaScambioMutation} rispondiScambioMutation={rispondiScambioMutation} />
-        )}
-
-        {activeView === 'liberi' && <TurniLiberiView turniLiberi={turniLiberi} currentUser={currentUser} mieRichiesteTurni={mieRichiesteTurni} richiediTurnoLiberoMutation={richiediTurnoLiberoMutation} getStoreName={getStoreName} />}
-
-        {activeView === 'disponibilita' && currentUser && <DisponibilitaView currentUser={currentUser} mieDisponibilita={mieDisponibilita} setActiveView={setActiveView} />}
 
         <ScambioModal show={showScambioModal} selectedTurnoScambio={selectedTurnoScambio} colleghiPerScambio={colleghiPerScambio} selectedCollegaScambio={selectedCollegaScambio} setSelectedCollegaScambio={setSelectedCollegaScambio} selectedTurnoCollegaScambio={selectedTurnoCollegaScambio} setSelectedTurnoCollegaScambio={setSelectedTurnoCollegaScambio} turniFuturiCollega={turniFuturiCollega} allUsersData={allUsersData} richiestaScambioMutation={richiestaScambioMutation} getStoreName={getStoreName} onClose={() => { setShowScambioModal(false); setSelectedTurnoScambio(null); setSelectedCollegaScambio(null); setSelectedTurnoCollegaScambio(null); }} />
       </div>
