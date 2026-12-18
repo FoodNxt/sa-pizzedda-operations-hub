@@ -7,7 +7,6 @@ import {
   ClipboardList,
   Save,
   AlertTriangle,
-  CheckCircle,
   Store,
   User,
   Package,
