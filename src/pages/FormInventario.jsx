@@ -14,6 +14,7 @@ import {
 import NeumorphicCard from "../components/neumorphic/NeumorphicCard";
 import NeumorphicButton from "../components/neumorphic/NeumorphicButton";
 import BannerInventario2 from "@/components/inventario2/BannerInventario2";
+import InventarioInviato from "@/components/inventario2/InventarioInviato";
 import { filtraPerFrequenza } from "@/lib/frequenzaInventario";
 import useUltimiConteggi from "@/hooks/useUltimiConteggi";
 
@@ -258,15 +259,6 @@ export default function FormInventario() {
       
       console.log('=== SUBMIT INVENTARIO COMPLETATO ===');
 
-      // Redirect dopo un breve delay
-      setTimeout(() => {
-        if (redirectTo) {
-          navigate(createPageUrl(redirectTo));
-        } else {
-          setSaveSuccess(false);
-          setQuantities({});
-        }
-      }, 1500);
     } catch (error) {
       console.error('=== ERRORE SUBMIT INVENTARIO ===', error);
       alert(`Errore nel salvataggio: ${error.message || 'Errore sconosciuto'}. Riprova.`);
@@ -334,14 +326,13 @@ export default function FormInventario() {
       </NeumorphicCard>
 
       {saveSuccess && (
-        <NeumorphicCard className="p-4 bg-green-50 border-2 border-green-400">
-          <div className="flex items-center gap-3">
-            <Save className="w-5 h-5 text-green-600" />
-            <p className="text-sm text-green-800 font-medium">
-              Rilevazione salvata con successo! ✅
-            </p>
-          </div>
-        </NeumorphicCard>
+        <InventarioInviato
+          onClose={() => {
+            if (redirectTo) return navigate(createPageUrl(redirectTo));
+            setSaveSuccess(false);
+            setQuantities({});
+          }}
+        />
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">

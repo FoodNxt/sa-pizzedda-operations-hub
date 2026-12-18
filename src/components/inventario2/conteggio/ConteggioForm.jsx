@@ -8,6 +8,7 @@ import { toast } from '@/components/ui/use-toast';
 import { segnaAttivitaTurno } from '@/lib/segnaAttivitaTurno';
 import { erroreFunzione, oggiLocale } from '@/components/laboratorio/labUtils';
 import ListaConteggio from './ListaConteggio';
+import InventarioInviato from '@/components/inventario2/InventarioInviato';
 import BarraProva from './BarraProva';
 import RisultatoSimulazione from './RisultatoSimulazione';
 
@@ -112,11 +113,6 @@ export default function ConteggioForm() {
       } else {
         setSalvato(true);
         await segnaAttivitaTurno({ user, storeId: dati.store_id, formPage: 'FormInventario2' });
-        setTimeout(() => {
-          if (redirectTo) return navigate(createPageUrl(redirectTo));
-          setSalvato(false);
-          caricaLista();
-        }, 1500);
       }
     } catch (err) {
       toast({ title: 'Inventario non salvato', description: erroreFunzione(err), variant: 'destructive' });
@@ -150,12 +146,13 @@ export default function ConteggioForm() {
       </div>
 
       {salvato && (
-        <NeumorphicCard className="p-4 bg-green-50 border-2 border-green-400">
-          <div className="flex items-center gap-3">
-            <Save className="w-5 h-5 text-green-600" />
-            <p className="text-sm text-green-800 font-medium">Inventario salvato con successo!</p>
-          </div>
-        </NeumorphicCard>
+        <InventarioInviato
+          onClose={() => {
+            if (redirectTo) return navigate(createPageUrl(redirectTo));
+            setSalvato(false);
+            caricaLista();
+          }}
+        />
       )}
 
       <form onSubmit={salva} className="space-y-4">

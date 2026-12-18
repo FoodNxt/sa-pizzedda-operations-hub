@@ -16,6 +16,7 @@ import {
 import NeumorphicCard from "../components/neumorphic/NeumorphicCard";
 import NeumorphicButton from "../components/neumorphic/NeumorphicButton";
 import BannerInventario2 from "@/components/inventario2/BannerInventario2";
+import InventarioInviato from "@/components/inventario2/InventarioInviato";
 import { filtraPerFrequenza } from "@/lib/frequenzaInventario";
 import useUltimiConteggi from "@/hooks/useUltimiConteggi";
 
@@ -170,16 +171,6 @@ export default function FormCantina() {
         }
       }
 
-      // Redirect dopo un breve delay
-      setTimeout(() => {
-        if (redirectTo) {
-          navigate(createPageUrl(redirectTo));
-        } else {
-          setSaveSuccess(false);
-          setQuantities({});
-          setNotes({});
-        }
-      }, 1500);
     } catch (error) {
       console.error('Error saving inventory:', error);
       alert('Errore durante il salvataggio: ' + error.message);
@@ -247,14 +238,15 @@ export default function FormCantina() {
       <BannerInventario2 storeId={selectedStore} pagina="FormInventario2" pulsante="Apri Inventario 2.0" />
 
       {saveSuccess && (
-        <NeumorphicCard className="p-4 bg-green-50 border-2 border-green-400">
-          <div className="flex items-center gap-3">
-            <CheckCircle className="w-5 h-5 text-green-600" />
-            <p className="text-sm text-green-800 font-medium">
-              Rilevazione cantina salvata con successo! ✅
-            </p>
-          </div>
-        </NeumorphicCard>
+        <InventarioInviato
+          titolo="Inventario cantina inviato correttamente"
+          onClose={() => {
+            if (redirectTo) return navigate(createPageUrl(redirectTo));
+            setSaveSuccess(false);
+            setQuantities({});
+            setNotes({});
+          }}
+        />
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
