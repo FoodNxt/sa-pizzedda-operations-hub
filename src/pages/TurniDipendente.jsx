@@ -4,8 +4,9 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import NeumorphicCard from "../components/neumorphic/NeumorphicCard";
 import NeumorphicButton from "../components/neumorphic/NeumorphicButton";
 import ProtectedPage from "../components/ProtectedPage";
-import TurniLiberiView from "../components/dipendente/TurniLiberiView";
-import DisponibilitaView from "../components/dipendente/DisponibilitaView";
+import TurniViewTabs from "../components/dipendente/TurniViewTabs";
+import PageHeader from "../components/dipendente/PageHeader";
+import ProssimoTurnoCard from "../components/dipendente/ProssimoTurnoCard";
 import ScambioModal from "../components/dipendente/ScambioModal";
 import {
   Calendar, Clock, MapPin, CheckCircle, AlertCircle,
@@ -17,8 +18,6 @@ import {
 import moment from "moment";
 import "moment/locale/it";
 import { isFormSubmittedForTurno } from "../lib/formCompletionCheck";
-import EmployeeAOVCard from "../components/dipendente/EmployeeAOVCard";
-import ScambiTurnoView from "../components/dipendente/ScambiTurnoView";
 import { FerieView, MalattiaView } from "../components/dipendente/FerieMalattiaView";
 import PreContractBanner, { usePreContractReadOnly } from "../components/dipendente/PreContractBanner";
 import TurniWeeklyView from "../components/dipendente/TurniWeeklyView";
@@ -1310,59 +1309,15 @@ export default function TurniDipendente() {
 
   return (
     <ProtectedPage pageName="TurniDipendente">
-      <div className="max-w-4xl mx-auto space-y-6">
+      <div className="max-w-4xl mx-auto space-y-4">
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="bg-clip-text text-slate-50 text-3xl font-bold from-slate-700 to-slate-900">I Miei Turni
-
-            </h1>
-            <p className="text-slate-50 mt-1">Timbra e gestisci i tuoi turni</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <NeumorphicButton
-              onClick={() => setActiveView('prossimo')}
-              variant={activeView === 'prossimo' ? 'primary' : 'default'}
-              className="flex items-center gap-2">
-
-              <Timer className="w-4 h-4" />
-              Prossimo
-            </NeumorphicButton>
-            <NeumorphicButton
-              onClick={() => setActiveView('tutti')}
-              variant={activeView === 'tutti' ? 'primary' : 'default'}
-              className="flex items-center gap-2">
-
-              <Calendar className="w-4 h-4" />
-              Tutti
-            </NeumorphicButton>
-            {!isPreContractReadOnly && <>
-              <NeumorphicButton onClick={() => setActiveView('liberi')} variant={activeView === 'liberi' ? 'primary' : 'default'} className="flex items-center gap-2">
-                <Users className="w-4 h-4" /> Liberi
-                {turniLiberi.length > 0 && <span className="bg-green-500 text-white text-xs px-1.5 py-0.5 rounded-full">{turniLiberi.length}</span>}
-              </NeumorphicButton>
-              <NeumorphicButton onClick={() => setActiveView('ferie')} variant={activeView === 'ferie' ? 'primary' : 'default'} className="flex items-center gap-2">
-                <Palmtree className="w-4 h-4" /> Ferie
-              </NeumorphicButton>
-              <NeumorphicButton onClick={() => setActiveView('malattia')} variant={activeView === 'malattia' ? 'primary' : 'default'} className="flex items-center gap-2">
-                <Thermometer className="w-4 h-4" /> Malattia
-              </NeumorphicButton>
-              <NeumorphicButton onClick={() => setActiveView('scambi')} variant={activeView === 'scambi' ? 'primary' : 'default'} className="flex items-center gap-2">
-                <ArrowRightLeft className="w-4 h-4" /> Scambi
-                {(scambiPerMe.length > 0 || scambiDaMePending.length > 0) && <span className="bg-purple-500 text-white text-xs px-1.5 py-0.5 rounded-full">{scambiPerMe.length + scambiDaMePending.length}</span>}
-              </NeumorphicButton>
-              <NeumorphicButton onClick={() => setActiveView('disponibilita')} variant={activeView === 'disponibilita' ? 'primary' : 'default'} className="flex items-center gap-2">
-                <CalendarClock className="w-4 h-4" /> Disponibilità
-              </NeumorphicButton>
-            </>}
-          </div>
+        <div className="space-y-3">
+          <PageHeader title="I Miei Turni" subtitle="Timbra e gestisci i tuoi turni" />
+          <TurniViewTabs activeView={activeView} setActiveView={setActiveView} readOnly={isPreContractReadOnly} />
         </div>
 
         {/* Pre-contract read-only banner */}
         {isPreContractReadOnly && <PreContractBanner currentUser={currentUser} />}
-
-        {/* AOV Card per Cassieri */}
-        {activeView === 'prossimo' && !isPreContractReadOnly && <EmployeeAOVCard user={currentUser} stores={storesData} />}
 
         {/* Messaggio */}
         {timbraturaMessage &&
@@ -1418,287 +1373,30 @@ export default function TurniDipendente() {
 
         {/* VISTA: PROSSIMO TURNO */}
         {activeView === 'prossimo' && prossimoTurno &&
-        <NeumorphicCard className={`p-6 border ${prossimoTurnoStatus.inCorso ? 'bg-gradient-to-br from-green-50 to-green-100 border-green-200' : 'bg-gradient-to-br from-indigo-50 to-indigo-100 border-indigo-200'}`}>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className={`text-xl font-bold flex items-center gap-2 ${prossimoTurnoStatus.inCorso ? 'text-green-800' : 'text-indigo-800'}`}>
-                {prossimoTurnoStatus.inCorso ? <Timer className="w-5 h-5" /> : <Clock className="w-5 h-5" />}
-                {prossimoTurnoStatus.inCorso ? 'Turno in Corso' : 'Prossimo Turno'}
-              </h2>
-              {/* Countdown */}
-              {!prossimoTurnoStatus.inCorso && (() => {
-              const turnoStart = moment(`${prossimoTurno.data} ${prossimoTurno.ora_inizio}`);
-              const diffMs = turnoStart.diff(now);
-              if (diffMs <= 0) return null;
-              const hours = Math.floor(diffMs / (1000 * 60 * 60));
-              const minutes = Math.floor(diffMs % (1000 * 60 * 60) / (1000 * 60));
-              return (
-                <div className="text-right">
-                    <div className="text-2xl font-bold text-indigo-700 font-mono">
-                      {hours < 2 ? `${hours}h ${minutes}m` : `${hours}h`}
-                    </div>
-                    <div className="text-xs text-indigo-500">al turno</div>
-                  </div>);
-
-            })()}
-            </div>
-            <div className="bg-white rounded-xl p-4 shadow-sm">
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex-1">
-                  <div className="font-bold text-lg text-slate-800 capitalize">
-                    {moment(prossimoTurno.data).locale('it').format('dddd DD MMMM')}
-                  </div>
-                  <div className="flex items-center gap-2 text-slate-600">
-                    <Clock className="w-4 h-4" />
-                    <span>{prossimoTurno.ora_inizio} - {prossimoTurno.ora_fine}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-slate-500 text-sm mt-1">
-                    <MapPin className="w-4 h-4" />
-                    <span>{getStoreName(prossimoTurno.store_id)}</span>
-                    <span>•</span>
-                    <span>{prossimoTurno.ruolo}</span>
-                  </div>
-                  {prossimoTurno.tipo_turno && prossimoTurno.tipo_turno !== 'Normale' &&
-                <div className="mt-2">
-                      <span className="px-2 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-medium">
-                        {prossimoTurno.tipo_turno}
-                      </span>
-                    </div>
-                }
-                  {prossimoTurno.is_prova &&
-                <div className="mt-2 p-2 bg-purple-100 border border-purple-300 rounded-lg">
-                      <p className="text-xs font-bold text-purple-800">🧪 TURNO DI PROVA</p>
-                      <p className="text-xs text-purple-700 mt-1">
-                        Oggi hai un candidato in prova. Valuta le sue performance durante il turno.
-                      </p>
-                    </div>
-                }
-                </div>
-                {!isPreContractReadOnly && !prossimoTurnoStatus.inCorso && !prossimoTurno.timbratura_entrata && !prossimoTurno.timbratura_uscita && (() => {
-                // Verifica che il turno non sia già iniziato
-                const turnoStart = moment(`${prossimoTurno.data} ${prossimoTurno.ora_inizio}`);
-                const turnoNonIniziato = turnoStart.isAfter(moment());
-
-                if (!turnoNonIniziato) return null;
-
-                return (
-                  <div>
-                      {prossimoTurno.richiesta_scambio?.stato === 'pending' ?
-                    <span className="px-3 py-1 bg-yellow-200 text-yellow-800 rounded-full text-xs font-medium">
-                          Scambio richiesto
-                        </span> :
-
-                    <NeumorphicButton
-                      onClick={() => openScambioModal(prossimoTurno)}
-                      className="text-sm px-3 py-2 flex items-center gap-1">
-
-                          <Users className="w-4 h-4" />
-                          Scambia
-                        </NeumorphicButton>
-                    }
-                    </div>);
-
-              })()}
-              </div>
-
-              {/* Timer turno in corso */}
-              {prossimoTurnoStatus.inCorso && prossimoTurnoStatus.durataLavorata &&
-            <div className="mb-4 p-4 bg-green-50 rounded-xl border border-green-200">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm text-green-700 font-medium">Durata turno</span>
-                    <span className="text-2xl font-bold text-green-800 font-mono">
-                      {String(Math.floor(prossimoTurnoStatus.durataLavorata.asHours())).padStart(2, '0')}:
-                      {String(prossimoTurnoStatus.durataLavorata.minutes()).padStart(2, '0')}:
-                      {String(prossimoTurnoStatus.durataLavorata.seconds()).padStart(2, '0')}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                   <span className="text-sm text-green-700">Entrata: {moment(prossimoTurno.timbratura_entrata).format('HH:mm')}</span>
-                    {prossimoTurnoStatus.minutesToEnd > 0 ?
-                <span className="text-sm text-orange-600 font-medium">
-                        ⏱️ Mancano {prossimoTurnoStatus.minutesToEnd} min alla fine
-                      </span> :
-
-                <span className="text-sm text-green-600 font-medium">
-                        ✅ Puoi timbrare l'uscita
-                      </span>
-                }
-                  </div>
-                </div>
-            }
-
-              {/* Bottone Timbra - hidden in read-only mode */}
-              {!isPreContractReadOnly && !prossimoTurnoStatus.inCorso && !prossimoTurno.timbratura_entrata && (() => {
-              const tipoTurno = prossimoTurno.tipo_turno || 'Normale';
-              const tipoConfig = tipoTurnoConfigs.find((tc) => tc.tipo_turno === tipoTurno);
-              const richiedeTimbratura = !tipoConfig || tipoConfig.richiede_timbratura !== false;
-
-              if (!richiedeTimbratura) return null;
-
-              return (
-                <div className="mb-4">
-                    <NeumorphicButton
-                    onClick={() => handleTimbra(prossimoTurno, 'entrata')}
-                    variant="primary"
-                    className={`w-full flex items-center justify-center gap-2 py-4 text-lg ${
-                    !prossimoTurnoStatus.canTimbra ? 'opacity-50 cursor-not-allowed' : ''}`
-                    }
-                    disabled={!prossimoTurnoStatus.canTimbra || loadingGPS || timbraMutation.isPending}>
-
-                      {loadingGPS ?
-                    <Loader2 className="w-6 h-6 animate-spin" /> :
-
-                    <LogIn className="w-6 h-6" />
-                    }
-                      Timbra Entrata
-                    </NeumorphicButton>
-                    {!prossimoTurnoStatus.canTimbra && prossimoTurnoStatus.reason &&
-                  <p className="text-sm text-center mt-2 text-slate-500">
-                        ⚠️ {prossimoTurnoStatus.reason}
-                      </p>
-                  }
-                    {prossimoTurnoStatus.needsGPS &&
-                  <button
-                    onClick={requestGPSPermission}
-                    className="w-full mt-2 text-sm text-blue-600 hover:underline">
-
-                        Clicca qui per attivare il GPS
-                      </button>
-                  }
-                  </div>);
-
-            })()}
-
-              {/* Gestione Pause - hidden in read-only mode */}
-              {!isPreContractReadOnly && prossimoTurnoStatus.inCorso && pauseConfig &&
-            <div className="mb-4">
-                  {pausaInCorso ?
-              <div className="p-4 bg-amber-50 rounded-xl border border-amber-200">
-                      <div className="flex items-center justify-between mb-3">
-                        <div className="flex items-center gap-2">
-                          <Coffee className="w-5 h-5 text-amber-600" />
-                          <span className="font-bold text-amber-800">Pausa in Corso</span>
-                        </div>
-                        <span className="text-lg font-bold text-amber-700 font-mono">
-                          {(() => {
-                      const inizioPausa = moment(pausaInCorso.inizio_pausa);
-                      const finePausaPrevista = inizioPausa.clone().add(pauseConfig.durata_pausa_minuti, 'minutes');
-                      const diffMs = finePausaPrevista.diff(now);
-                      if (diffMs <= 0) return '00:00';
-                      const minuti = Math.floor(diffMs / 60000);
-                      const secondi = Math.floor(diffMs % 60000 / 1000);
-                      return `${String(minuti).padStart(2, '0')}:${String(secondi).padStart(2, '0')}`;
-                    })()}
-                        </span>
-                      </div>
-                      <p className="text-sm text-amber-700 mb-3">
-                        Durata prevista: {pauseConfig.durata_pausa_minuti} minuti
-                      </p>
-                      <NeumorphicButton
-                  onClick={() => finisciPausaMutation.mutate(pausaInCorso)}
-                  disabled={finisciPausaMutation.isPending}
-                  className="w-full bg-gradient-to-r from-amber-500 to-amber-600 text-white">
-
-                        {finisciPausaMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Termina Pausa'}
-                      </NeumorphicButton>
-                    </div> :
-
-              <div>
-                      <NeumorphicButton
-                  onClick={() => iniziaPausaMutation.mutate(prossimoTurno)}
-                  disabled={!condizioniPausa.canPause || iniziaPausaMutation.isPending}
-                  className={`w-full flex items-center justify-center gap-2 py-3 ${
-                  !condizioniPausa.canPause ? 'opacity-50 cursor-not-allowed' : ''}`
-                  }>
-
-                        {iniziaPausaMutation.isPending ?
-                  <Loader2 className="w-5 h-5 animate-spin" /> :
-
-                  <>
-                            <Coffee className="w-5 h-5" />
-                            Inizia Pausa
-                          </>
-                  }
-                      </NeumorphicButton>
-                      {!condizioniPausa.canPause && condizioniPausa.reason &&
-                <p className="text-xs text-center mt-2 text-slate-500">
-                          {condizioniPausa.reason}
-                        </p>
-                }
-                    </div>
-              }
-                </div>
-            }
-
-              {/* Bottone Timbra Uscita - hidden in read-only mode */}
-              {!isPreContractReadOnly && prossimoTurnoStatus.inCorso && (() => {
-              const handleTimbraUscita = () => {
-                handleTimbra(prossimoTurno, 'uscita');
-              };
-
-              return (
-                <>
-                    <NeumorphicButton
-                    onClick={handleTimbraUscita}
-                    variant="primary"
-                    className={`w-full flex items-center justify-center gap-2 py-4 text-lg ${
-                    !prossimoTurnoStatus.canTimbra ? 'opacity-50 cursor-not-allowed' : 'bg-gradient-to-r from-green-500 to-green-600'}`
-                    }
-                    disabled={!prossimoTurnoStatus.canTimbra || loadingGPS || timbraMutation.isPending}>
-
-                      {loadingGPS ?
-                    <Loader2 className="w-6 h-6 animate-spin" /> :
-
-                    <LogOut className="w-6 h-6" />
-                    }
-                      Timbra Uscita
-                    </NeumorphicButton>
-                    {!prossimoTurnoStatus.canTimbra &&
-                  <p className="text-sm text-center mt-2 text-orange-600 font-medium">
-                        {prossimoTurnoStatus.reason}
-                      </p>
-                  }
-                  </>);
-
-            })()}
-            </div>
-
-            {/* Colleghi in turno */}
-            {colleghiProssimoTurno.filter((c) => c.dipendente_id !== currentUser?.id).length > 0 &&
-          <div className="mt-4 p-4 bg-slate-50 rounded-xl border border-slate-200">
-                <h3 className="font-bold text-slate-700 mb-3 flex items-center gap-2">
-                  <Users className="w-4 h-4" />
-                  Colleghi in turno con te
-                </h3>
-                <div className="grid grid-cols-2 gap-2">
-                  {colleghiProssimoTurno.
-              filter((c) => c.dipendente_id !== currentUser?.id).
-              map((collega) =>
-              <div key={collega.id} className="flex items-center gap-2 p-2 bg-white rounded-lg border border-slate-200">
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold ${
-                collega.ruolo === 'Pizzaiolo' ? 'bg-orange-500' :
-                collega.ruolo === 'Cassiere' ? 'bg-blue-500' : 'bg-purple-500'}`
-                }>
-                          {(collega.dipendente_nome || '?').substring(0, 2).toUpperCase()}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-slate-800 truncate">{collega.dipendente_nome}</p>
-                          <p className="text-xs text-slate-500">{collega.ruolo} • {collega.ora_inizio}-{collega.ora_fine}</p>
-                        </div>
-                      </div>
-              )}
-                </div>
-              </div>
-          }
-          </NeumorphicCard>
+        <ProssimoTurnoCard
+          turno={prossimoTurno}
+          status={prossimoTurnoStatus}
+          now={now}
+          storeName={getStoreName(prossimoTurno.store_id)}
+          readOnly={isPreContractReadOnly}
+          tipoTurnoConfigs={tipoTurnoConfigs}
+          onTimbra={handleTimbra}
+          loadingGPS={loadingGPS}
+          timbraPending={timbraMutation.isPending}
+          onRequestGPS={requestGPSPermission}
+          pausa={{ pauseConfig, pausaInCorso, condizioniPausa, iniziaPausaMutation, finisciPausaMutation }}
+          colleghi={colleghiProssimoTurno.filter((c) => c.dipendente_id !== currentUser?.id)} />
         }
 
         {/* Nessun prossimo turno */}
         {activeView === 'prossimo' && !prossimoTurno &&
-        <NeumorphicCard className="p-8 text-center">
-            <Calendar className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-            <p className="text-slate-500 text-lg">Nessun turno programmato</p>
-            <p className="text-slate-400 text-sm mt-2">Non hai turni futuri assegnati</p>
-          </NeumorphicCard>
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-[0_8px_24px_rgba(40,50,110,0.08)] px-5 py-10 text-center">
+            <div className="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-4">
+              <Calendar className="w-7 h-7 text-slate-400" />
+            </div>
+            <p className="text-slate-900 text-lg font-bold">Nessun turno programmato</p>
+            <p className="text-slate-500 text-sm mt-1">Non hai turni futuri assegnati</p>
+          </div>
         }
 
         {/* VISTA: TUTTI I TURNI */}
@@ -1706,16 +1404,6 @@ export default function TurniDipendente() {
 
         {activeView === 'ferie' && <FerieView ferieForm={ferieForm} setFerieForm={setFerieForm} richiestaFerieMutation={richiestaFerieMutation} turniFuturi={turniFuturi} mieFerie={mieFerie} getStatoColor={getStatoColor} getStatoLabel={getStatoLabel} />}
         {activeView === 'malattia' && <MalattiaView malattiaForm={malattiaForm} setMalattiaForm={setMalattiaForm} richiestaMalattiaMutation={richiestaMalattiaMutation} turniFuturi={turniFuturi} currentUser={currentUser} mieMalattie={mieMalattie} handleUploadCertificato={handleUploadCertificato} uploadingCertificato={uploadingCertificato} uploadCertificatoMutation={uploadCertificatoMutation} uploadingCertificatoForId={uploadingCertificatoForId} setUploadingCertificatoForId={setUploadingCertificatoForId} getStatoColor={getStatoColor} getStatoLabel={getStatoLabel} />}
-
-
-        {/* VISTA: SCAMBI */}
-        {activeView === 'scambi' && (
-          <ScambiTurnoView scambiDaMePending={scambiDaMePending} scambiPerMe={scambiPerMe} turniFuturi={turniFuturi} currentUser={currentUser} getStoreName={getStoreName} cancellaScambioMutation={cancellaScambioMutation} rispondiScambioMutation={rispondiScambioMutation} />
-        )}
-
-        {activeView === 'liberi' && <TurniLiberiView turniLiberi={turniLiberi} currentUser={currentUser} mieRichiesteTurni={mieRichiesteTurni} richiediTurnoLiberoMutation={richiediTurnoLiberoMutation} getStoreName={getStoreName} />}
-
-        {activeView === 'disponibilita' && currentUser && <DisponibilitaView currentUser={currentUser} mieDisponibilita={mieDisponibilita} setActiveView={setActiveView} />}
 
         <ScambioModal show={showScambioModal} selectedTurnoScambio={selectedTurnoScambio} colleghiPerScambio={colleghiPerScambio} selectedCollegaScambio={selectedCollegaScambio} setSelectedCollegaScambio={setSelectedCollegaScambio} selectedTurnoCollegaScambio={selectedTurnoCollegaScambio} setSelectedTurnoCollegaScambio={setSelectedTurnoCollegaScambio} turniFuturiCollega={turniFuturiCollega} allUsersData={allUsersData} richiestaScambioMutation={richiestaScambioMutation} getStoreName={getStoreName} onClose={() => { setShowScambioModal(false); setSelectedTurnoScambio(null); setSelectedCollegaScambio(null); setSelectedTurnoCollegaScambio(null); }} />
       </div>

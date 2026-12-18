@@ -1,10 +1,12 @@
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { FileText, Eye, X, CheckCircle, Edit, Clock, Loader2 } from "lucide-react";
+import { X, CheckCircle, Loader2 } from "lucide-react";
 import NeumorphicCard from "../neumorphic/NeumorphicCard";
+import DocRiga from "./DocRiga";
+import DocVuoto from "./DocVuoto";
 
-export default function AltriDocumentiDipendente({ currentUser }) {
+export default function AltriDocumentiDipendente({ currentUser, nascondiVuoto }) {
   const [viewingDoc, setViewingDoc] = useState(null);
   const [signatureName, setSignatureName] = useState(currentUser?.nome_cognome || currentUser?.full_name || "");
   const queryClient = useQueryClient();
@@ -55,71 +57,31 @@ export default function AltriDocumentiDipendente({ currentUser }) {
   if (isLoading) return <NeumorphicCard className="p-8 text-center"><Loader2 className="w-8 h-8 animate-spin mx-auto text-blue-500" /></NeumorphicCard>;
 
   if (documenti.length === 0) {
-    return (
-      <NeumorphicCard className="p-8 text-center">
-        <FileText className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-        <p className="text-slate-500">Nessun altro documento disponibile</p>
-      </NeumorphicCard>
-    );
+    return nascondiVuoto ? null : <DocVuoto testo="Nessun altro documento disponibile" />;
   }
 
   return (
     <>
-      {daFirmare.length > 0 && (
-        <div>
-          <h2 className="text-base lg:text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
-            <Edit className="w-4 h-4 lg:w-5 lg:h-5 text-orange-600" /> Da Firmare ({daFirmare.length})
-          </h2>
-          <div className="space-y-3">
-            {daFirmare.map(doc => (
-              <NeumorphicCard key={doc.id} className="p-3 lg:p-4 border-2 border-orange-300">
-                <div className="flex items-start justify-between gap-2 mb-3">
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-bold text-slate-800 text-sm lg:text-base">{doc.titolo}</h3>
-                    <p className="text-xs text-slate-500">Ricevuto: {new Date(doc.data_invio).toLocaleDateString("it-IT")}</p>
-                  </div>
-                  <span className="px-2 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-bold whitespace-nowrap">Da Firmare</span>
-                </div>
-                <button onClick={() => handleView(doc)} className="w-full bg-gradient-to-r from-orange-500 to-red-600 px-4 py-3 rounded-xl text-white font-medium flex items-center justify-center gap-2 text-sm">
-                  <Edit className="w-4 h-4" /> Visualizza e Firma
-                </button>
-              </NeumorphicCard>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {altri.length > 0 && (
-        <div className={daFirmare.length > 0 ? "mt-4" : ""}>
-          <h2 className="text-base lg:text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
-            <CheckCircle className="w-4 h-4 lg:w-5 lg:h-5 text-green-600" /> Documenti ({altri.length})
-          </h2>
-          <div className="space-y-3">
-            {altri.map(doc => (
-              <NeumorphicCard key={doc.id} className="p-3 lg:p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-bold text-slate-800 text-sm lg:text-base">{doc.titolo}</h3>
-                    <p className="text-xs text-slate-500">
-                      {doc.data_firma ? `Firmato: ${new Date(doc.data_firma).toLocaleDateString("it-IT")}` : new Date(doc.data_invio).toLocaleDateString("it-IT")}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2 flex-shrink-0">
-                    {doc.status === "firmato" && <span className="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold">Firmato</span>}
-                    <button onClick={() => handleView(doc)} className="nav-button p-2 rounded-lg">
-                      <Eye className="w-4 h-4 text-blue-600" />
-                    </button>
-                  </div>
-                </div>
-              </NeumorphicCard>
-            ))}
-          </div>
-        </div>
-      )}
+      {daFirmare.map(doc => (
+        <DocRiga
+          key={doc.id}
+          titolo={doc.titolo}
+          sottotitolo={`Ricevuto il ${new Date(doc.data_invio).toLocaleDateString("it-IT")}`}
+          daFirmare
+          onOpen={() => handleView(doc)} />
+      ))}
+      {altri.map(doc => (
+        <DocRiga
+          key={doc.id}
+          titolo={doc.titolo}
+          sottotitolo={doc.data_firma ? `Firmato il ${new Date(doc.data_firma).toLocaleDateString("it-IT")}` : `Ricevuto il ${new Date(doc.data_invio).toLocaleDateString("it-IT")}`}
+          firmato={doc.status === "firmato"}
+          onOpen={() => handleView(doc)} />
+      ))}
 
       {/* Full-screen viewer */}
       {viewingDoc && (
-        <div className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-[60] p-0">
+        <div className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-[120] p-0">
           <div className="w-full h-full flex flex-col bg-white">
             <div className="bg-gradient-to-br from-slate-50 to-slate-100 p-4 shadow-lg flex items-center justify-between">
               <h2 className="text-lg font-bold text-slate-800">{viewingDoc.titolo}</h2>

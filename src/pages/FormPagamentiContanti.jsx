@@ -81,7 +81,7 @@ export default function FormPagamentiContanti() {
             <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shadow-lg">
               <DollarSign className="w-6 h-6 text-white" />
             </div>
-            <h1 className="text-2xl lg:text-3xl font-bold bg-gradient-to-r from-slate-700 to-slate-900 bg-clip-text text-transparent">
+            <h1 className="text-2xl font-extrabold text-slate-900 leading-tight">
               Pagamenti Contanti
             </h1>
           </div>

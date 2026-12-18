@@ -1,8 +1,11 @@
 import React, { useState, useMemo } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Package, CheckCircle, AlertTriangle, X, Camera, Upload, Loader2, Volume2, ChevronDown, ChevronRight } from 'lucide-react';
+import { Package, X } from 'lucide-react';
+import OrdineCard from "../components/ordini/OrdineCard";
+import RicezioneOrdine from "../components/ordini/RicezioneOrdine";
 import NeumorphicCard from "../components/neumorphic/NeumorphicCard";
+import PageHeader from "../components/dipendente/PageHeader";
 import NeumorphicButton from "../components/neumorphic/NeumorphicButton";
 import { format, parseISO } from 'date-fns';
 import { it } from 'date-fns/locale';
@@ -259,12 +262,9 @@ export default function Ordini() {
 
   return (
     <ProtectedPage pageName="Ordini">
-      <div className="max-w-7xl mx-auto space-y-6">
-        <div className="mb-6 flex items-center justify-between">
-          <div>
-            <h1 className="text-slate-50 mb-2 text-3xl font-bold">📦 Ordini</h1>
-            <p className="text-slate-50">Gestisci gli ordini inviati ai fornitori</p>
-          </div>
+      <div className="max-w-7xl mx-auto space-y-4">
+        <div className="flex items-start justify-between gap-3">
+          <PageHeader title="Ordini" subtitle="Gestisci gli ordini inviati ai fornitori" />
           {!isLoadingUser && currentUser && (currentUser.user_type === 'admin' || currentUser.user_type === 'manager') && (
             <NeumorphicButton 
               onClick={() => setShowCreateMultiStoreOrder(true)}
@@ -277,158 +277,63 @@ export default function Ordini() {
           )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <NeumorphicCard className="p-6 text-center">
-            <div className="neumorphic-flat w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center">
-              <Package className="w-8 h-8 text-blue-600" />
-            </div>
-            <h3 className="text-3xl font-bold text-[#6b6b6b] mb-1">{myOrders.length}</h3>
-            <p className="text-sm text-[#9b9b9b]">Ordini in Attesa</p>
-          </NeumorphicCard>
+        <div className="flex items-center gap-3 p-4 bg-white rounded-3xl border border-slate-200 shadow-[0_8px_24px_rgba(40,50,110,0.08)]">
+          <div className="w-12 h-12 shrink-0 rounded-2xl bg-blue-50 flex items-center justify-center">
+            <Package className="w-6 h-6 text-blue-600" />
+          </div>
+          <div>
+            <div className="text-2xl font-extrabold text-slate-900 leading-none tabular-nums">{myOrders.length}</div>
+            <div className="text-sm text-slate-500 mt-1">Ordini in attesa</div>
+          </div>
         </div>
 
         {myOrders.length === 0 ?
-        <NeumorphicCard className="p-12 text-center">
-            <Package className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-[#6b6b6b] mb-2">Nessun ordine in attesa</h3>
-            <p className="text-[#9b9b9b]">Non ci sono ordini da gestire per i tuoi locali</p>
+        <NeumorphicCard className="p-10 text-center">
+            <Package className="w-14 h-14 text-slate-300 mx-auto mb-3" />
+            <h3 className="text-lg font-bold text-slate-900 mb-1">Nessun ordine in attesa</h3>
+            <p className="text-sm text-slate-500">Non ci sono ordini da gestire per i tuoi locali</p>
           </NeumorphicCard> :
         ordiniPerStore ? (
         /* Vista dipendente - raggruppata per store */
-        <div className="space-y-6">
+        <div className="space-y-5">
             {ordiniPerStore.map((storeGroup) =>
-          <NeumorphicCard key={storeGroup.store_id} className="p-6">
-                <div className="flex items-center gap-3 mb-4 pb-3 border-b-2 border-blue-200">
-                  <div className="neumorphic-flat w-12 h-12 rounded-xl flex items-center justify-center">
-                    <Package className="w-6 h-6 text-blue-600" />
-                  </div>
-                  <div>
-                    <h2 className="text-2xl font-bold text-[#6b6b6b]">{storeGroup.store_name}</h2>
-                    <p className="text-sm text-[#9b9b9b]">{storeGroup.ordini.length} ordini in attesa</p>
-                  </div>
+          <section key={storeGroup.store_id} className="space-y-2.5">
+                <div className="flex items-center justify-between px-1">
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">{storeGroup.store_name}</h2>
+                  <span className="text-xs text-slate-400">{storeGroup.ordini.length} in attesa</span>
                 </div>
-                <div className="space-y-3">
-                  {storeGroup.ordini.map((ordine) =>
-              <div
-                key={ordine.id}
-                onClick={() => openOrderDetail(ordine)}
-                className="neumorphic-pressed p-5 rounded-xl cursor-pointer hover:shadow-xl transition-all">
-
-                      <div className="flex items-start justify-between mb-3">
-                        <div>
-                          <h3 className="text-2xl font-bold text-blue-600 mb-1">{ordine.fornitore}</h3>
-                          <p className="text-xs text-[#9b9b9b]">
-                            Inviato: {format(parseISO(ordine.data_invio), 'dd/MM/yyyy HH:mm', { locale: it })}
-                          </p>
-                        </div>
-                        <div className="text-right">
-                          {(() => {
-                      const totaleCalcolato = ordine.prodotti.reduce((sum, p) => {
-                        const currentProduct = materiePrime.find((prod) => prod.id === p.prodotto_id);
-                        const ivaCorrente = currentProduct?.iva_percentuale ?? p.iva_percentuale ?? 22;
-                        const prezzoConIVA = (p.prezzo_unitario || 0) * (1 + ivaCorrente / 100);
-                        return sum + prezzoConIVA * p.quantita_ordinata;
-                      }, 0);
-                      return (
-                        <>
-                                <p className="text-2xl font-bold text-green-600">€{totaleCalcolato.toFixed(2)}</p>
-                                <p className="text-xs text-green-700 font-medium">IVA inclusa</p>
-                                <p className="text-xs text-[#9b9b9b] mt-1">{ordine.prodotti.length} prodotti</p>
-                              </>);
-
-                    })()}
-                        </div>
-                      </div>
-                      <div className="flex flex-wrap gap-2 mt-3">
-                        {ordine.prodotti.slice(0, 4).map((prod, idx) =>
-                  <span key={idx} className="px-3 py-1.5 rounded-lg text-sm font-medium bg-blue-100 text-blue-700">
-                            {prod.nome_prodotto}
-                          </span>
-                  )}
-                        {ordine.prodotti.length > 4 &&
-                  <span className="px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 text-slate-600">
-                            +{ordine.prodotti.length - 4} altri
-                          </span>
-                  }
-                      </div>
-                    </div>
+                {storeGroup.ordini.map((ordine) =>
+              <OrdineCard key={ordine.id} ordine={ordine} title={ordine.fornitore} materiePrime={materiePrime} onOpen={openOrderDetail} />
               )}
-                </div>
-              </NeumorphicCard>
+              </section>
           )}
           </div>) : (
 
         /* Vista admin/manager - raggruppata per fornitore */
-        <div className="space-y-6">
+        <div className="space-y-4">
           {fornitori.map((fornitore) => {
             const ordiniFornitore = myOrders.filter(o => o.fornitore === fornitore);
             return (
-              <NeumorphicCard key={fornitore} className="p-6">
-                <div className="flex items-center justify-between mb-4 pb-3 border-b-2 border-blue-200">
-                  <div className="flex items-center gap-3">
-                    <div className="neumorphic-flat w-12 h-12 rounded-xl flex items-center justify-center">
-                      <Package className="w-6 h-6 text-blue-600" />
-                    </div>
-                    <div>
-                      <h2 className="text-2xl font-bold text-[#6b6b6b]">{fornitore}</h2>
-                      <p className="text-sm text-[#9b9b9b]">{ordiniFornitore.length} ordini in attesa</p>
-                    </div>
+              <NeumorphicCard key={fornitore} className="p-4">
+                <div className="flex items-center justify-between gap-3 mb-4">
+                  <div className="min-w-0">
+                    <h2 className="text-lg font-bold text-slate-900 truncate">{fornitore}</h2>
+                    <p className="text-sm text-slate-500">{ordiniFornitore.length} ordini in attesa</p>
                   </div>
                   {ordiniFornitore.length > 1 && (
                     <NeumorphicButton 
                       onClick={() => openConsolidationModal(fornitore)}
                       variant="primary"
-                      className="flex items-center gap-2 text-sm"
+                      className="flex items-center gap-2 text-sm shrink-0"
                     >
                       <Package className="w-4 h-4" />
                       Consolida
                     </NeumorphicButton>
                   )}
                 </div>
-                <div className="space-y-3">
+                <div className="grid gap-3 md:grid-cols-2">
                   {ordiniFornitore.map((ordine) =>
-                    <div
-                      key={ordine.id}
-                      onClick={() => openOrderDetail(ordine)}
-                      className="neumorphic-pressed p-4 rounded-xl cursor-pointer hover:shadow-xl transition-all">
-                      <div className="flex items-start justify-between mb-2">
-                        <div>
-                          <h3 className="font-bold text-[#6b6b6b]">{ordine.store_name}</h3>
-                          <p className="text-xs text-[#9b9b9b]">
-                            Inviato: {format(parseISO(ordine.data_invio), 'dd/MM/yyyy HH:mm', { locale: it })}
-                          </p>
-                        </div>
-                        <div className="text-right">
-                          {(() => {
-                            const totaleCalcolato = ordine.prodotti.reduce((sum, p) => {
-                              const currentProduct = materiePrime.find((prod) => prod.id === p.prodotto_id);
-                              const ivaCorrente = currentProduct?.iva_percentuale ?? p.iva_percentuale ?? 22;
-                              const prezzoConIVA = (p.prezzo_unitario || 0) * (1 + ivaCorrente / 100);
-                              return sum + prezzoConIVA * p.quantita_ordinata;
-                            }, 0);
-                            return (
-                              <>
-                                <p className="text-lg font-bold text-green-600">€{totaleCalcolato.toFixed(2)}</p>
-                                <p className="text-xs text-green-700 font-medium">IVA inclusa</p>
-                                <p className="text-xs text-[#9b9b9b] mt-1">{ordine.prodotti.length} prodotti</p>
-                              </>
-                            );
-                          })()}
-                        </div>
-                      </div>
-                      <div className="flex flex-wrap gap-1 mt-2">
-                        {ordine.prodotti.slice(0, 3).map((prod, idx) =>
-                          <span key={idx} className="px-2 py-1 rounded-lg text-xs bg-blue-100 text-blue-700">
-                            {prod.nome_prodotto}
-                          </span>
-                        )}
-                        {ordine.prodotti.length > 3 &&
-                          <span className="px-2 py-1 rounded-lg text-xs bg-slate-100 text-slate-600">
-                            +{ordine.prodotti.length - 3}
-                          </span>
-                        }
-                      </div>
-                    </div>
+                    <OrdineCard key={ordine.id} ordine={ordine} title={ordine.store_name} materiePrime={materiePrime} onOpen={openOrderDetail} />
                   )}
                 </div>
               </NeumorphicCard>
@@ -443,7 +348,7 @@ export default function Ordini() {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
             <NeumorphicCard className="max-w-3xl w-full p-6 max-h-[90vh] overflow-y-auto">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-bold text-[#6b6b6b]">Ordine Consolidato Multi-Store</h2>
+                <h2 className="text-xl font-bold text-slate-900">Ordine Consolidato Multi-Store</h2>
                 <button onClick={() => {
                   setShowCreateMultiStoreOrder(false);
                   setSelectedFornitore(null);
@@ -457,7 +362,7 @@ export default function Ordini() {
               <div className="space-y-6">
                 {/* Step 1: Selezione Fornitore */}
                 <div>
-                  <label className="text-sm font-medium text-[#6b6b6b] mb-2 block font-bold">1. Scegli Fornitore</label>
+                  <label className="text-sm font-medium text-slate-900 mb-2 block font-bold">1. Scegli Fornitore</label>
                   <select
                     value={selectedFornitore || ''}
                     onChange={(e) => {
@@ -465,7 +370,7 @@ export default function Ordini() {
                       setSelectedStoresForConsolidation({});
                       setDestinationStore(null);
                     }}
-                    className="w-full neumorphic-pressed px-3 py-2 rounded-xl text-[#6b6b6b] outline-none"
+                    className="w-full neumorphic-pressed px-3 py-2 rounded-xl text-slate-900 outline-none"
                   >
                     <option value="">-- Seleziona Fornitore --</option>
                     {fornitori.map(f => (
@@ -477,7 +382,7 @@ export default function Ordini() {
                 {/* Step 2: Selezione Negozi */}
                 {selectedFornitore && ordersForSelectedFornitore.length > 0 && (
                   <div>
-                    <label className="text-sm font-medium text-[#6b6b6b] mb-2 block font-bold">2. Seleziona Negozi da Consolidare</label>
+                    <label className="text-sm font-medium text-slate-900 mb-2 block font-bold">2. Seleziona Negozi da Consolidare</label>
                     <div className="space-y-2 max-h-48 overflow-y-auto">
                       {ordersForSelectedFornitore.map(order => (
                         <div key={order.id} className="neumorphic-pressed p-3 rounded-xl flex items-start gap-3">
@@ -491,8 +396,8 @@ export default function Ordini() {
                             className="w-5 h-5 mt-0.5"
                           />
                           <div className="flex-1">
-                            <p className="font-medium text-[#6b6b6b]">{order.store_name}</p>
-                            <p className="text-xs text-[#9b9b9b]">{order.prodotti.length} prodotti • {format(parseISO(order.data_invio), 'dd/MM', { locale: it })}</p>
+                            <p className="font-medium text-slate-900">{order.store_name}</p>
+                            <p className="text-xs text-slate-500">{order.prodotti.length} prodotti • {format(parseISO(order.data_invio), 'dd/MM', { locale: it })}</p>
                           </div>
                         </div>
                       ))}
@@ -503,11 +408,11 @@ export default function Ordini() {
                 {/* Step 3: Riepilogo Prodotti Consolidati */}
                 {consolidatedProducts.length > 0 && (
                   <div>
-                    <label className="text-sm font-medium text-[#6b6b6b] mb-2 block font-bold">3. Prodotti Consolidati ({consolidatedProducts.length})</label>
+                    <label className="text-sm font-medium text-slate-900 mb-2 block font-bold">3. Prodotti Consolidati ({consolidatedProducts.length})</label>
                     <div className="bg-blue-50 rounded-xl p-4 space-y-2 max-h-48 overflow-y-auto">
                       {consolidatedProducts.map(prod => (
                         <div key={prod.prodotto_id} className="flex items-center justify-between text-sm">
-                          <span className="text-[#6b6b6b] font-medium">{prod.nome_prodotto}</span>
+                          <span className="text-slate-900 font-medium">{prod.nome_prodotto}</span>
                           <span className="text-blue-600 font-bold">{prod.quantita_ordinata} {prod.unita_misura}</span>
                         </div>
                       ))}
@@ -518,11 +423,11 @@ export default function Ordini() {
                 {/* Step 4: Selezione Negozio Destinazione */}
                 {consolidatedProducts.length > 0 && (
                   <div>
-                    <label className="text-sm font-medium text-[#6b6b6b] mb-2 block font-bold">4. Negozio Destinazione</label>
+                    <label className="text-sm font-medium text-slate-900 mb-2 block font-bold">4. Negozio Destinazione</label>
                     <select
                       value={destinationStore || ''}
                       onChange={(e) => setDestinationStore(e.target.value || null)}
-                      className="w-full neumorphic-pressed px-3 py-2 rounded-xl text-[#6b6b6b] outline-none"
+                      className="w-full neumorphic-pressed px-3 py-2 rounded-xl text-slate-900 outline-none"
                     >
                       <option value="">-- Scegli dove consegnare --</option>
                       {stores.map(s => (
@@ -555,173 +460,23 @@ export default function Ordini() {
           </div>
         }
 
-        {/* Order Detail Modal */}
         {selectedOrder &&
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-            <NeumorphicCard className="max-w-3xl w-full p-6 max-h-[90vh] overflow-y-auto">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h2 className="text-xl font-bold text-[#6b6b6b]">Conferma Ricezione</h2>
-                  <p className="text-sm text-[#9b9b9b]">{selectedOrder.store_name} - {selectedOrder.fornitore}</p>
-                </div>
-                <button onClick={() => setSelectedOrder(null)} className="nav-button p-2 rounded-lg">
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <div className="mb-4 p-4 bg-yellow-50 rounded-xl border border-yellow-200">
-                <div className="flex items-start gap-2">
-                  <AlertTriangle className="w-5 h-5 text-yellow-600 mt-0.5 flex-shrink-0" />
-                  <div>
-                    <p className="font-bold text-yellow-800 text-sm">Importante!</p>
-                    <p className="text-xs text-yellow-700">
-                      Verifica che le quantità ricevute corrispondano a quelle ordinate prima di completare.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* DDT Photo Upload */}
-              <div className="mb-6">
-                <label className="text-sm font-medium text-[#6b6b6b] mb-2 block flex items-center gap-2">
-                  <Camera className="w-4 h-4" />
-                  Foto DDT (opzionale)
-                </label>
-                <div className="space-y-3">
-                  <label className="neumorphic-pressed p-4 rounded-xl flex items-center justify-center gap-2 cursor-pointer hover:bg-blue-50 transition-colors">
-                    <Upload className="w-5 h-5 text-blue-600" />
-                    <span className="text-sm font-medium text-blue-600">
-                      {uploadingPhoto ? 'Caricamento...' : 'Carica Foto DDT'}
-                    </span>
-                    <input
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    onChange={handlePhotoUpload}
-                    disabled={uploadingPhoto}
-                    className="hidden" />
-
-                  </label>
-
-                  {ddtPhotos.length > 0 &&
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                      {ddtPhotos.map((url, idx) =>
-                  <div key={idx} className="relative neumorphic-flat rounded-xl overflow-hidden group">
-                          <img src={url} alt={`DDT ${idx + 1}`} className="w-full h-32 object-cover" />
-                          <button
-                      onClick={() => removePhoto(idx)}
-                      className="absolute top-2 right-2 bg-red-500 text-white p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
-
-                            <X className="w-4 h-4" />
-                          </button>
-                        </div>
-                  )}
-                    </div>
-                }
-                </div>
-              </div>
-
-              <div className="space-y-3 mb-6">
-                {selectedOrder.prodotti.filter((p) => p.quantita_ordinata > 0).map((prod) => {
-                const receivedQty = receivedQuantities[prod.prodotto_id] || 0;
-                const isMatch = receivedQty === prod.quantita_ordinata;
-                const isConfirmed = confirmedProducts[prod.prodotto_id];
-                const materiaPrima = materiePrime.find((m) => m.id === prod.prodotto_id);
-
-                return (
-                  <div key={prod.prodotto_id} className={`neumorphic-pressed p-4 rounded-xl transition-all ${
-                  isConfirmed ? 'border-2 border-green-500' : ''}`
-                  }>
-                      {materiaPrima?.foto_url &&
-                    <div className="mb-3">
-                          <img
-                        src={materiaPrima.foto_url}
-                        alt={prod.nome_prodotto}
-                        className="w-full h-32 object-cover rounded-lg" />
-
-                        </div>
-                    }
-                      <div className="flex items-start justify-between mb-3">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2">
-                            <p className="font-bold text-[#6b6b6b]">{prod.nome_prodotto}</p>
-                            <button
-                            type="button"
-                            onClick={() => speakProductName(prod.nome_prodotto)}
-                            disabled={playingAudio === prod.nome_prodotto}
-                            className="nav-button p-1.5 rounded-lg hover:bg-blue-50"
-                            title="Ascolta il nome">
-
-                              <Volume2 className={`w-4 h-4 ${playingAudio === prod.nome_prodotto ? 'text-blue-600 animate-pulse' : 'text-slate-600'}`} />
-                            </button>
-                          </div>
-                          <p className="text-sm text-[#9b9b9b]">
-                            Ordinato: {prod.quantita_ordinata} {prod.unita_misura}
-                          </p>
-                        </div>
-                        {isMatch ?
-                      <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" /> :
-
-                      <AlertTriangle className="w-5 h-5 text-orange-600 flex-shrink-0" />
-                      }
-                      </div>
-                      
-                      <div className="mb-3">
-                        <label className="text-xs text-[#9b9b9b] mb-1 block">Quantità Ricevuta</label>
-                        <input
-                        type="number"
-                        step="0.1"
-                        value={receivedQty}
-                        onChange={(e) => setReceivedQuantities({
-                          ...receivedQuantities,
-                          [prod.prodotto_id]: parseFloat(e.target.value) || 0
-                        })}
-                        className={`w-full neumorphic-pressed px-3 py-2 rounded-lg text-[#6b6b6b] outline-none ${
-                        !isMatch ? 'border-2 border-orange-300' : ''}`
-                        } />
-
-                      </div>
-
-                      <div className="flex items-center gap-2 p-3 bg-blue-50 rounded-lg">
-                        <input
-                        type="checkbox"
-                        checked={isConfirmed}
-                        onChange={(e) => setConfirmedProducts({
-                          ...confirmedProducts,
-                          [prod.prodotto_id]: e.target.checked
-                        })}
-                        className="w-5 h-5" />
-
-                        <label className="text-sm font-medium text-blue-800 cursor-pointer">
-                          Ho verificato questo prodotto
-                        </label>
-                      </div>
-                    </div>);
-
-              })}
-              </div>
-
-              <div className="flex gap-3">
-                <NeumorphicButton onClick={() => setSelectedOrder(null)} className="flex-1">
-                  Annulla
-                </NeumorphicButton>
-                <NeumorphicButton
-                onClick={handleCompleteOrder}
-                variant="primary"
-                disabled={!allProductsConfirmed}
-                className="flex-1 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
-
-                  <CheckCircle className="w-5 h-5" />
-                  Completa Ordine
-                </NeumorphicButton>
-              </div>
-              {!allProductsConfirmed &&
-            <p className="text-center text-sm text-orange-600 mt-2">
-                  ⚠️ Devi confermare tutti i prodotti prima di completare l'ordine
-                </p>
-            }
-            </NeumorphicCard>
-          </div>
+        <RicezioneOrdine
+          ordine={selectedOrder}
+          materiePrime={materiePrime}
+          quantita={receivedQuantities}
+          confermati={confirmedProducts}
+          onQuantita={(id, v) => setReceivedQuantities((prev) => ({ ...prev, [id]: v }))}
+          onConferma={(id, v) => setConfirmedProducts((prev) => ({ ...prev, [id]: v }))}
+          foto={ddtPhotos}
+          caricandoFoto={uploadingPhoto}
+          onFoto={handlePhotoUpload}
+          onRimuoviFoto={removePhoto}
+          onAscolta={speakProductName}
+          inAscolto={playingAudio}
+          inCorso={completeOrderMutation.isPending}
+          onChiudi={() => setSelectedOrder(null)}
+          onCompleta={handleCompleteOrder} />
         }
       </div>
     </ProtectedPage>);

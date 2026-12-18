@@ -55,7 +55,9 @@ export default function ProtectedPage({ children, pageName, requiredUserTypes = 
 
         if (!hasAccess) {
           let firstAllowedPage = 'ProfiloDipendente';
-          if (allowedPages.length > 0) {
+          if (normalizedUserType === 'dipendente') {
+            firstAllowedPage = 'TurniDipendente';
+          } else if (allowedPages.length > 0) {
             firstAllowedPage = allowedPages[0];
           }
           navigate(createPageUrl(firstAllowedPage), { replace: true });

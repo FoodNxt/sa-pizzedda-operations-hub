@@ -16,9 +16,11 @@ import {
   AlertTriangle,
   Truck,
   ClipboardCheck,
-  Calculator } from
+  Calculator,
+  ChevronRight } from
 'lucide-react';
 import NeumorphicCard from "../components/neumorphic/NeumorphicCard";
+import PageHeader from "../components/dipendente/PageHeader";
 
 export default function FormsDipendente() {
   const { data: user } = useQuery({
@@ -300,47 +302,40 @@ export default function FormsDipendente() {
     }
   }
 
+  // Form non più in uso: nascosti dall'elenco
+  const FORM_NON_USATI = ['ControlloPuliziaCassiere', 'ControlloPuliziaPizzaiolo', 'ConteggioCassa', 'Impasto', 'Precotture', 'FormTeglieButtate', 'ValutazioneProvaForm', 'FormSprechi', 'ImpastoPreciso'];
+  filteredForms = filteredForms.filter((f) => !FORM_NON_USATI.includes(f.url));
+
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      <div className="mb-6">
-        <h1 className="bg-clip-text text-slate-50 mb-1 text-3xl font-bold from-slate-700 to-slate-900">Form
+    <div className="max-w-5xl mx-auto space-y-4">
+      <PageHeader title="Form" subtitle="Compila i form richiesti per il tuo ruolo" />
 
-        </h1>
-        <p className="text-slate-50 text-sm">Compila i form richiesti per il tuo ruolo</p>
-      </div>
+      {filteredForms.length === 0 &&
+        <p className="text-sm text-slate-500">Nessun form da compilare per il tuo ruolo.</p>
+      }
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {filteredForms.map((form, index) => {
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {filteredForms.map((form) => {
           const Icon = form.icon;
 
           return (
-            <Link key={index} to={createPageUrl(form.url)}>
-              <NeumorphicCard className="p-6 hover:shadow-xl transition-all cursor-pointer">
-                <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${form.color} mx-auto mb-4 flex items-center justify-center shadow-lg`}>
-                  <Icon className="w-7 h-7 text-white" />
-                </div>
-                <h3 className="text-lg font-bold text-slate-800 text-center mb-2">{form.title}</h3>
-                <p className="text-sm text-slate-600 text-center">{form.description}</p>
-              </NeumorphicCard>
+            <Link
+              key={form.url}
+              to={createPageUrl(form.url)}
+              className="flex items-center gap-3 min-h-[72px] p-3 bg-white rounded-2xl border border-slate-200 shadow-[0_2px_8px_rgba(40,50,110,0.05)] active:scale-[0.98] transition">
+              <div className={`w-12 h-12 shrink-0 rounded-2xl bg-gradient-to-br ${form.color} flex items-center justify-center`}>
+                <Icon className="w-6 h-6 text-white" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="font-bold text-slate-900 leading-tight">{form.title}</div>
+                <div className="text-sm text-slate-500 truncate">{form.description}</div>
+              </div>
+              <ChevronRight className="w-5 h-5 text-slate-400 shrink-0" />
             </Link>);
 
         })}
       </div>
 
-      {/* Info Card */}
-      <NeumorphicCard className="p-6 bg-blue-50">
-        <div className="flex items-start gap-3">
-          <Edit className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-          <div className="text-sm text-blue-800">
-            <p className="font-medium mb-2">📝 Informazioni</p>
-            <ul className="text-xs space-y-1 list-disc list-inside">
-              <li>Compila i form assegnati in base al tuo ruolo</li>
-              <li>Alcuni form sono richiesti quotidianamente, altri settimanalmente</li>
-              <li>I tuoi manager monitoreranno il completamento dei form</li>
-            </ul>
-          </div>
-        </div>
-      </NeumorphicCard>
     </div>);
 
 }
