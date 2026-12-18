@@ -14,6 +14,8 @@ import {
 import NeumorphicCard from "../components/neumorphic/NeumorphicCard";
 import NeumorphicButton from "../components/neumorphic/NeumorphicButton";
 import BannerInventario2 from "@/components/inventario2/BannerInventario2";
+import { filtraPerFrequenza } from "@/lib/frequenzaInventario";
+import useUltimiConteggi from "@/hooks/useUltimiConteggi";
 
 export default function FormInventario() {
   const navigate = useNavigate();
@@ -90,6 +92,13 @@ export default function FormInventario() {
     },
   });
 
+  const { data: frequenze = [] } = useQuery({
+    queryKey: ['frequenze-inventario'],
+    queryFn: () => base44.entities.FrequenzaInventario.list(),
+  });
+
+  const ultimiConteggi = useUltimiConteggi('RilevazioneInventario', selectedStore, frequenze);
+
   // Filter products by selected store - only show products "in uso" and one per nome_interno
   const products = React.useMemo(() => {
     if (!selectedStore) return allProducts;
@@ -133,8 +142,8 @@ export default function FormInventario() {
       return acc;
     }, []);
     
-    return uniqueProducts;
-  }, [allProducts, selectedStore]);
+    return filtraPerFrequenza(uniqueProducts, frequenze, selectedStore, ultimiConteggi);
+  }, [allProducts, selectedStore, frequenze, ultimiConteggi]);
 
   const handleQuantityChange = (productId, value) => {
     setQuantities(prev => ({

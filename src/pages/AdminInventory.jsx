@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import ProtectedPage from '../components/ProtectedPage';
 import NeumorphicCard from '../components/neumorphic/NeumorphicCard';
+import FrequenzaInventarioSection from '@/components/inventory/frequenza/FrequenzaInventarioSection';
 import { Settings, Package, AlertTriangle, ChefHat, TrendingUp, BarChart3, Truck, Link as LinkIcon, MapPin, Calculator, ClipboardList } from 'lucide-react';
 
 const sectionAdminPages = [
@@ -49,6 +50,8 @@ export default function AdminInventory() {
             </div>
           </div>
         </button>
+
+        <FrequenzaInventarioSection />
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {sectionAdminPages.map((page) => {
